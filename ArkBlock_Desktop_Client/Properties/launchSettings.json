@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ArkBlock_Desktop_Client (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "ArkBlock_Desktop_Client (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
