@@ -8,15 +8,15 @@
   IgnorableNamespaces="uap rescap">
 
   <Identity
-    Name="fa577b10-ac29-4a15-bbe9-6ef532845088"
-    Publisher="CN=BitComputer"
+    Name="5abf2eda-6fc9-4ea0-bd5b-d6951e387c09"
+    Publisher="CN=bit"
     Version="1.0.0.0" />
 
-  <mp:PhoneIdentity PhoneProductId="fa577b10-ac29-4a15-bbe9-6ef532845088" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+  <mp:PhoneIdentity PhoneProductId="5abf2eda-6fc9-4ea0-bd5b-d6951e387c09" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>ArkBlock_Desktop_Client</DisplayName>
-    <PublisherDisplayName>BitComputer</PublisherDisplayName>
+    <DisplayName>ArkBlocks</DisplayName>
+    <PublisherDisplayName>bit</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -34,8 +34,8 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="ArkBlock_Desktop_Client"
-        Description="ArkBlock_Desktop_Client"
+        DisplayName="ArkBlocks"
+        Description="ArkBlocks"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="ArkBlocks.View.Project"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:local="using:ArkBlocks.View"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Project">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt"/>
+    </Window.SystemBackdrop>
+
+    <Grid>
+        <muxc:NavigationView x:Name="NavView"
+                             IsBackButtonVisible="Collapsed"
+                             IsSettingsVisible="True"
+                             PaneDisplayMode="Left"
+                             SelectionChanged="NavView_SelectionChanged">
+            <muxc:NavigationView.MenuItems>
+                <muxc:NavigationViewItem Content="프로젝트" Icon="Page" Tag="projectPage"/>
+                <muxc:NavigationViewItem Content="설정" Icon="Setting" Tag="settingsPage"/>
+                <muxc:NavigationViewItem Content="공유" Icon="Share" Tag="sharePage"/>
+            </muxc:NavigationView.MenuItems>
+            
+            <Frame x:Name="ContentFrame"/>
+        </muxc:NavigationView>
+    </Grid>
+</Window>

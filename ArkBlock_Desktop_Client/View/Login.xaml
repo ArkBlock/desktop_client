@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="ArkBlocks.Login"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ArkBlocks"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d"
+    Title="로그인">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt" />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid" Background="Transparent">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Lottie 애니메이션 -->
+        <muxc:AnimatedVisualPlayer x:Name="LottiePlayer"
+                                Grid.Column="0"
+                                AutoPlay="True"
+                                Stretch="Uniform"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Width="300"
+                                Height="300">
+        </muxc:AnimatedVisualPlayer>
+
+        <Grid Background="#CCFFFFFF"
+           Padding="40"
+           CornerRadius="16"
+           HorizontalAlignment="Left"
+           VerticalAlignment="Center"
+           Margin="50"
+           Width="360"
+           Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="로그인"
+                    FontSize="28"
+                    FontWeight="Bold"
+                    Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
+                    HorizontalAlignment="Center"
+                    Grid.Row="0"/>
+
+            <Rectangle Height="10" Fill="Transparent" Grid.Row="1"/>
+
+            <muxc:TextBox Header="아이디"
+                       PlaceholderText="아이디를 입력하세요"
+                       Text="{Binding Id, Mode=TwoWay}"
+                       Margin="0,6"
+                       Grid.Row="2"
+                       BorderBrush="{Binding IsLoginError, Converter={StaticResource BoolToErrorConverter}, ConverterParameter=brush}"
+                       BorderThickness="{Binding IsLoginError, Converter={StaticResource BoolToErrorConverter}, ConverterParameter=thickness}" />
+
+            <muxc:PasswordBox x:Name="PasswordBox"
+                           Header="비밀번호"
+                           PlaceholderText="비밀번호를 입력하세요"
+                           Margin="0,12"
+                           Grid.Row="3"
+                           BorderBrush="{Binding IsLoginError, Converter={StaticResource BoolToErrorConverter}, ConverterParameter=brush}"
+                           BorderThickness="{Binding IsLoginError, Converter={StaticResource BoolToErrorConverter}, ConverterParameter=thickness}" />
+
+            <StackPanel Orientation="Horizontal"
+                     Grid.Row="4"
+                     Margin="0,10,0,0"
+                     Visibility="{Binding IsLoginError, Converter={StaticResource BoolToVisibilityConverter}}">
+                <muxc:FontIcon Glyph="&#xE783;" Foreground="#D32F2F" FontSize="16" Margin="0,0,6,0"/>
+                <StackPanel>
+                    <TextBlock Text="아이디 또는 비밀번호가 일치하지 않아요."
+                            Foreground="#D32F2F"
+                            FontWeight="SemiBold"
+                            FontSize="14"/>
+                    <TextBlock Text="정확하게 입력해 주세요."
+                            Foreground="#D32F2F"
+                            FontWeight="SemiBold"
+                            FontSize="13"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Row="5"
+                     Margin="0,20,0,0"
+                     Orientation="Vertical"
+                     HorizontalAlignment="Stretch">
+                <Button Content="로그인"
+                     Command="{Binding LoginCommand}"
+                     Height="44"
+                     Background="{ThemeResource SystemAccentColor}"
+                     Foreground="White"
+                     FontWeight="SemiBold"
+                     CornerRadius="6"
+                     HorizontalAlignment="Stretch"/>
+                <Button Content="회원가입"
+                     Height="36"
+                     Margin="0,12,0,0"
+                     Background="Transparent"
+                     Foreground="{ThemeResource SystemAccentColor}"
+                     BorderBrush="{ThemeResource SystemAccentColor}"
+                     BorderThickness="1"
+                     CornerRadius="6"
+                     HorizontalAlignment="Stretch"
+                     Command="{Binding SignCommand}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

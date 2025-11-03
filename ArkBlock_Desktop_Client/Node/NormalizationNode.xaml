@@ -1,0 +1,135 @@
+﻿<UserControl
+    x:Class="ArkBlocks.Controls.NormalizationNode"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:CommunityToolkit.WinUI"
+    Width="220" Height="Auto">
+
+    <Grid>
+        <Border x:Name="ShadowTarget"
+                CornerRadius="14"
+                Background="Transparent"/>
+
+        <Border x:Name="NodeBorder"
+                CornerRadius="14"
+                BorderBrush="#60A5FA"
+                BorderThickness="2"
+                Padding="10"
+                Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}">
+
+            <StackPanel x:Name="MainPanel" Spacing="6">
+
+                <!-- 헤더 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Name="NodeTitle"
+                                   Text="Normalization"
+                                   FontWeight="SemiBold"
+                                   FontSize="16"
+                                   Foreground="#111"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="(Layer Node)"
+                                   FontSize="12"
+                                   Foreground="#777"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- ⚙️ 설정 버튼 -->
+                    <Button x:Name="SettingsButton"
+                            Width="24"
+                            Height="24"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="SettingsButton_Click">
+                        <FontIcon Glyph="&#xE713;" FontSize="14"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- 옵션 패널 -->
+                <StackPanel x:Name="OptionsPanel"
+                            Spacing="6"
+                            Opacity="0"
+                            Height="0"
+                            VerticalAlignment="Top"
+                            RenderTransformOrigin="0.5,0">
+                    <StackPanel.RenderTransform>
+                        <ScaleTransform ScaleY="0"/>
+                    </StackPanel.RenderTransform>
+
+                    <!-- Dropout 패널 -->
+                    <StackPanel x:Name="DropoutPanel" Orientation="Vertical" HorizontalAlignment="Center" Spacing="4" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Rate:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="RateBox" Width="60" Height="22" FontSize="12" TextAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Seed:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="SeedBox" Width="60" Height="22" FontSize="12" TextAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- BatchNormalization 패널 -->
+                    <StackPanel x:Name="BatchNormPanel" Orientation="Vertical" HorizontalAlignment="Center" Spacing="4" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Axis:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="AxisBox" Width="60" Height="22" FontSize="12" TextAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Momentum:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="MomentumBox" Width="60" Height="22" FontSize="12" TextAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Epsilon:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="EpsilonBox" Width="60" Height="22" FontSize="12" TextAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Center:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <CheckBox x:Name="CenterBox"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Scale:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <CheckBox x:Name="ScaleBox"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Beta Init:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="BetaInitBox" Width="80" Height="22" FontSize="12"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="Gamma Init:" FontSize="12" VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBox x:Name="GammaInitBox" Width="80" Height="22" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 포트 -->
+        <Ellipse x:Name="TopPort"
+                 Width="16" Height="16"
+                 Fill="#FF6EC6"
+                 Stroke="#E75480"
+                 StrokeThickness="2"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Top"
+                 Margin="0,-8,0,0"/>
+
+        <Ellipse x:Name="BottomPort"
+                 Width="16" Height="16"
+                 Fill="#6EC6FF"
+                 Stroke="#4E90E7"
+                 StrokeThickness="2"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Bottom"
+                 Margin="0,0,0,-8"/>
+
+        <!-- 그림자 -->
+        <ui:Effects.Shadow>
+            <ui:AttachedDropShadow CastTo="{x:Bind ShadowTarget}"
+                                   CornerRadius="14"
+                                   Offset="3,3"
+                                   BlurRadius="14"
+                                   Opacity="0.35"/>
+        </ui:Effects.Shadow>
+    </Grid>
+</UserControl>

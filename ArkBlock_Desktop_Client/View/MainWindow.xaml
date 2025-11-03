@@ -1,0 +1,98 @@
+<Window
+    x:Class="ArkBlocks.View.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:local="using:ArkBlocks.View"
+    Title="ArkBlocks" >
+  
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 타이틀바 -->
+        <Grid x:Name="CustomTitleBar"
+      Background="Transparent"
+      Margin="0,0,160,0"  
+    Grid.Row="0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="80"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="ArkBlocks"
+               Foreground="#2B579A"
+               VerticalAlignment="Center"
+               Margin="16,0,0,0"
+               FontSize="20"
+               FontWeight="SemiBold"/>
+
+            <Grid Grid.Column="1"/>
+            
+            <Button Grid.Column="2"
+            Width="70" Height="60"
+            Margin="0,0,0,0"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Right"
+            Background="Transparent"
+            BorderThickness="0"
+            Click="ProfileButton_Click"
+            x:Name="ProfileButton">
+                <Border Width="40" Height="40"
+                CornerRadius="20"
+                Background="#FFE5E6EA"
+                BorderBrush="#FFCCCCCC"
+                BorderThickness="2">
+                    <Image Source="/Assets/image.png"
+                   Stretch="UniformToFill"/>
+                </Border>
+                <Button.Flyout>
+                    <MenuFlyout Placement="Bottom">
+                        <MenuFlyoutItem Text="프로필 보기" Click="OnProfileClicked"/>
+                        <MenuFlyoutItem Text="설정" Click="OnSettingsClicked"/>
+                        <MenuFlyoutSeparator/>
+                        <MenuFlyoutItem Text="로그아웃" Click="OnLogoutClicked"/>
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+
+        <!-- NavigationView -->
+        <muxc:NavigationView x:Name="NavView"
+                             Grid.Row="1"
+                             PaneDisplayMode="Left"
+                             IsBackButtonVisible="Collapsed"
+                             OpenPaneLength="200"
+                             CompactPaneLength="50"
+                             IsPaneOpen="False"
+                             ItemInvoked="NavView_ItemInvoked">
+            <muxc:NavigationView.MenuItems>
+                <muxc:NavigationViewItem Content="프로젝트" Tag="프로젝트">
+                    <muxc:NavigationViewItem.Icon>
+                        <BitmapIcon UriSource="ms-appx:///Assets/folder.png"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+
+                <muxc:NavigationViewItem Content="작업" Tag="작업">
+                    <muxc:NavigationViewItem.Icon>
+                        <BitmapIcon UriSource="ms-appx:///Assets/file.png"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+
+                <muxc:NavigationViewItem Content="공유" Tag="공유">
+                    <muxc:NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe Fluent Icons"/>
+                    </muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
+            </muxc:NavigationView.MenuItems>
+            
+            <Frame x:Name="ContentFrame" Background="Transparent"/>
+        </muxc:NavigationView>
+        
+    </Grid>
+</Window>
