@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using System;
+using System.Collections.Generic;
 
 namespace ArkBlocks.Controls
 {
@@ -11,7 +12,8 @@ namespace ArkBlocks.Controls
     {
         private bool _isExpanded = false;
         private string _poolType;
-
+        public int Id { get; set; }
+        public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
 
@@ -21,6 +23,7 @@ namespace ArkBlocks.Controls
             set => NodeTitle.Text = value;
         }
 
+        // Pooling 옵션
         public string PoolSize => PoolSizeBox.Text;
         public string Strides => StridesBox.Text;
         public string Padding => (PaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
@@ -31,7 +34,7 @@ namespace ArkBlocks.Controls
             this.InitializeComponent();
             _poolType = type;
 
-            Title = type; // 옵션: 헤더에 타입 표시
+            Title = type;
 
             NodeBorder.PointerEntered += (s, e) =>
             {
@@ -44,7 +47,6 @@ namespace ArkBlocks.Controls
             };
         }
 
-        // 기본 생성자도 유지 가능
         public PoolingNode() : this("Pooling") { }
 
         private void SettingsButton_Click(object sender, RoutedEventArgs e) => ToggleOptions();
@@ -97,6 +99,44 @@ namespace ArkBlocks.Controls
             BottomPortEllipse.PointerEntered += entered;
             TopPortEllipse.PointerExited += exited;
             BottomPortEllipse.PointerExited += exited;
+        }
+
+        public Dictionary<string, object> GetOptions()
+        {
+            return new Dictionary<string, object>
+            {
+                ["PoolSize"] = PoolSizeBox.Text,
+                ["Strides"] = StridesBox.Text,
+                ["Padding"] = PaddingBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+            };
+        }
+
+        public void SetOptions(Dictionary<string, object> options)
+        {
+            void SetTextBox(TextBox box, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                    box.Text = val?.ToString() ?? "";
+            }
+
+            void SetComboBox(ComboBox combo, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                {
+                    foreach (ComboBoxItem item in combo.Items)
+                    {
+                        if ((item.Content?.ToString() ?? "") == val?.ToString())
+                        {
+                            combo.SelectedItem = item;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            SetTextBox(PoolSizeBox, "PoolSize");
+            SetTextBox(StridesBox, "Strides");
+            SetComboBox(PaddingBox, "Padding");
         }
     }
 }

@@ -4,14 +4,18 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using System;
+using System.Collections.Generic;
 
 namespace ArkBlocks.Controls
 {
     public sealed partial class NormalizationNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
+
         private string _nodeType;
 
+        public int Id { get; set; }
+        public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
 
@@ -21,19 +25,6 @@ namespace ArkBlocks.Controls
             set => NodeTitle.Text = value;
         }
 
-        // Dropout
-        public string Rate => RateBox.Text;
-        public string Seed => SeedBox.Text;
-
-        // BatchNormalization
-        public string Axis => AxisBox.Text;
-        public string Momentum => MomentumBox.Text;
-        public string Epsilon => EpsilonBox.Text;
-        public bool Center => CenterBox.IsChecked ?? false;
-        public bool Scale => ScaleBox.IsChecked ?? false;
-        public string BetaInitializer => BetaInitBox.Text;
-        public string GammaInitializer => GammaInitBox.Text;
-
         // type을 받아서 해당 옵션만 표시하도록 하는 생성자
         public NormalizationNode(string type)
         {
@@ -41,7 +32,6 @@ namespace ArkBlocks.Controls
             _nodeType = type;
 
             Title = type;
-
             UpdatePanelVisibility();
 
             NodeBorder.PointerEntered += (s, e) =>
@@ -56,25 +46,16 @@ namespace ArkBlocks.Controls
 
         private void UpdatePanelVisibility()
         {
-            // 먼저 전부 숨김
             DropoutPanel.Visibility = Visibility.Collapsed;
             BatchNormPanel.Visibility = Visibility.Collapsed;
 
-            // type에 따라 표시할 패널 결정
             switch (_nodeType)
             {
                 case "Dropout":
                     DropoutPanel.Visibility = Visibility.Visible;
                     break;
-
                 case "BatchNormalization":
                     BatchNormPanel.Visibility = Visibility.Visible;
-                    break;
-
-                default:
-                    // 혹시 모르는 잘못된 타입 대비
-                    DropoutPanel.Visibility = Visibility.Collapsed;
-                    BatchNormPanel.Visibility = Visibility.Collapsed;
                     break;
             }
         }
@@ -134,6 +115,63 @@ namespace ArkBlocks.Controls
 
             TopPortEllipse.PointerExited += exited;
             BottomPortEllipse.PointerExited += exited;
+        }
+
+        // -------------------
+        // ✅ Hyperparameters 접근용
+        // -------------------
+        public Dictionary<string, object> GetOptions()
+        {
+            var dict = new Dictionary<string, object>();
+
+            if (_nodeType == "Dropout")
+            {
+                dict["Rate"] = RateBox.Text;
+                dict["Seed"] = SeedBox.Text;
+            }
+            else if (_nodeType == "BatchNormalization")
+            {
+                dict["Axis"] = AxisBox.Text;
+                dict["Momentum"] = MomentumBox.Text;
+                dict["Epsilon"] = EpsilonBox.Text;
+                dict["Center"] = CenterBox.IsChecked ?? false;
+                dict["Scale"] = ScaleBox.IsChecked ?? false;
+                dict["BetaInitializer"] = BetaInitBox.Text;
+                dict["GammaInitializer"] = GammaInitBox.Text;
+            }
+
+            return dict;
+        }
+
+        public void SetOptions(Dictionary<string, object> options)
+        {
+            void SetTextBox(TextBox box, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                    box.Text = val?.ToString() ?? "";
+            }
+
+            void SetCheckBox(CheckBox box, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                    box.IsChecked = val is bool b ? b : bool.TryParse(val?.ToString(), out var parsed) && parsed;
+            }
+
+            if (_nodeType == "Dropout")
+            {
+                SetTextBox(RateBox, "Rate");
+                SetTextBox(SeedBox, "Seed");
+            }
+            else if (_nodeType == "BatchNormalization")
+            {
+                SetTextBox(AxisBox, "Axis");
+                SetTextBox(MomentumBox, "Momentum");
+                SetTextBox(EpsilonBox, "Epsilon");
+                SetCheckBox(CenterBox, "Center");
+                SetCheckBox(ScaleBox, "Scale");
+                SetTextBox(BetaInitBox, "BetaInitializer");
+                SetTextBox(GammaInitBox, "GammaInitializer");
+            }
         }
     }
 }

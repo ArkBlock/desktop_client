@@ -4,12 +4,15 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using System;
+using System.Collections.Generic;
 
 namespace ArkBlocks.Controls
 {
     public sealed partial class ConvolutionNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
+        public int Id { get; set; }
+        public List<int> NextNodeIds { get; set; } = new();
 
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
@@ -133,7 +136,73 @@ namespace ArkBlocks.Controls
 
             _isExpanded = !_isExpanded;
         }
+        public Dictionary<string, object> GetOptions()
+        {
+            if (ConvPanel.Visibility == Visibility.Visible)
+            {
+                return new Dictionary<string, object>
+                {
+                    ["Filters"] = FiltersBox.Text,
+                    ["KernelSize"] = KernelBox.Text,
+                    ["Strides"] = StridesBox.Text,
+                    ["Padding"] = (PaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString(),
+                    ["Activation"] = (ActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                };
+            }
+            else if (SeparableConvPanel.Visibility == Visibility.Visible)
+            {
+                return new Dictionary<string, object>
+                {
+                    ["Filters"] = SepFiltersBox.Text,
+                    ["KernelSize"] = SepKernelBox.Text,
+                    ["Strides"] = SepStridesBox.Text,
+                    ["Padding"] = (SepPaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString(),
+                    ["DepthMultiplier"] = DepthMultiplierBox.Text,
+                    ["Activation"] = (SepActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                };
+            }
+            return new();
+        }
+        public void SetOptions(Dictionary<string, object> options)
+        {
+            void SetTextBox(TextBox box, string key)
+            {
+                if (options.TryGetValue(key, out var val)) box.Text = val?.ToString() ?? "";
+            }
 
+            void SetComboBox(ComboBox combo, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                {
+                    foreach (ComboBoxItem item in combo.Items)
+                    {
+                        if ((item.Content?.ToString() ?? "") == val?.ToString())
+                        {
+                            combo.SelectedItem = item;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (ConvPanel.Visibility == Visibility.Visible)
+            {
+                SetTextBox(FiltersBox, "Filters");
+                SetTextBox(KernelBox, "KernelSize");
+                SetTextBox(StridesBox, "Strides");
+                SetComboBox(PaddingBox, "Padding");
+                SetComboBox(ActivationBox, "Activation");
+            }
+            else if (SeparableConvPanel.Visibility == Visibility.Visible)
+            {
+                SetTextBox(SepFiltersBox, "Filters");
+                SetTextBox(SepKernelBox, "KernelSize");
+                SetTextBox(SepStridesBox, "Strides");
+                SetComboBox(SepPaddingBox, "Padding");
+                SetTextBox(DepthMultiplierBox, "DepthMultiplier");
+                SetComboBox(SepActivationBox, "Activation");
+            }
+        }
         public void RegisterPortEvents(PointerEventHandler pressed, PointerEventHandler entered, PointerEventHandler exited)
         {
             TopPortEllipse.PointerPressed += pressed;

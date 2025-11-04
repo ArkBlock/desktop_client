@@ -144,7 +144,7 @@ namespace ArkBlocks.Model
         public string Title { get; set; } = string.Empty;
         public double Left { get; set; }
         public double Top { get; set; }
-        public string Hiperparameter { get; set; } = string.Empty;
+        public Dictionary<string, string> Hyperparameters { get; set; } = new();
         public List<ConnectionData> Connections { get; set; } = new();
     }
     public class ConnectionData

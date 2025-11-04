@@ -4,13 +4,15 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using System;
+using System.Collections.Generic;
 
 namespace ArkBlocks.Controls
 {
     public sealed partial class RecurrentNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
-
+        public int Id { get; set; }
+        public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
 
@@ -122,6 +124,71 @@ namespace ArkBlocks.Controls
 
             TopPortEllipse.PointerExited += exited;
             BottomPortEllipse.PointerExited += exited;
+        }
+
+        public Dictionary<string, object> GetOptions()
+        {
+            if (NodeType == "LSTM")
+            {
+                return new Dictionary<string, object>
+                {
+                    ["NodeType"] = NodeType,
+                    ["LSTMUnits"] = LSTMUnitsBox.Text,
+                    ["LSTMActivation"] = LSTMActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
+                    ["RecurrentActivation"] = RecurrentActivationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
+                };
+            }
+            else if (NodeType == "SimpleRNN")
+            {
+                return new Dictionary<string, object>
+                {
+                    ["NodeType"] = NodeType,
+                    ["RNNUnits"] = RNNUnitsBox.Text,
+                    ["RNNActivation"] = RNNActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
+                    ["UseBias"] = UseBiasBox.IsChecked ?? false
+                };
+            }
+            return new();
+        }
+
+        public void SetOptions(Dictionary<string, object> options)
+        {
+            void SetTextBox(TextBox box, string key)
+            {
+                if (options.TryGetValue(key, out var val)) box.Text = val?.ToString() ?? "";
+            }
+
+            void SetComboBox(ComboBox combo, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                {
+                    foreach (ComboBoxItem item in combo.Items)
+                    {
+                        if ((item.Content?.ToString() ?? "") == val?.ToString())
+                        {
+                            combo.SelectedItem = item;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!options.TryGetValue("NodeType", out var type)) return;
+            NodeType = type?.ToString() ?? "LSTM";
+            InitializeByNodeType(NodeType);
+
+            if (NodeType == "LSTM")
+            {
+                SetTextBox(LSTMUnitsBox, "LSTMUnits");
+                SetComboBox(LSTMActivationBox, "LSTMActivation");
+                SetComboBox(RecurrentActivationBox, "RecurrentActivation");
+            }
+            else if (NodeType == "SimpleRNN")
+            {
+                SetTextBox(RNNUnitsBox, "RNNUnits");
+                SetComboBox(RNNActivationBox, "RNNActivation");
+                UseBiasBox.IsChecked = options.TryGetValue("UseBias", out var ub) && bool.Parse(ub?.ToString() ?? "false");
+            }
         }
     }
 }

@@ -14,10 +14,17 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Numerics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Xml;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Graphics.Imaging;
@@ -92,49 +99,23 @@ namespace ArkBlocks.Pages
                 string title = itemData.Title;
                 ICanvasNode node = null;
 
-                // 1. RegressionNode
                 if (RegressionItems.Any(r => r.Name == title))
-                {
-                    string nodeType = RegressionItems.First(r => r.Name == title).Type;
-                    node = new RegressionNode(nodeType) { Title = title };
-                }
-                // 2. ConvolutionNode
+                    node = new RegressionNode(RegressionItems.First(r => r.Name == title).Type) { Title = title };
                 else if (ConvolutionItems.Any(c => c.Name == title))
-                {
-                    string nodeType = ConvolutionItems.First(c => c.Name == title).Type;
-                    node = new ConvolutionNode(nodeType) { Title = title };
-                }
-                // 3. NormalizationNode
+                    node = new ConvolutionNode(ConvolutionItems.First(c => c.Name == title).Type) { Title = title };
                 else if (NormalizationItems.Any(n => n.Name == title))
-                {
-                    string nodeType = NormalizationItems.First(n => n.Name == title).Type;
-                    node = new NormalizationNode(nodeType) { Title = title };
-                }
-                // 4. PoolingNode
+                    node = new NormalizationNode(NormalizationItems.First(n => n.Name == title).Type) { Title = title };
                 else if (PoolingItems.Any(p => p.Name == title))
-                {
-                    string nodeType = PoolingItems.First(p => p.Name == title).Type;
-                    node = new PoolingNode(nodeType) { Title = title };
-                }
-                // 5. RecurrentNode
+                    node = new PoolingNode(PoolingItems.First(p => p.Name == title).Type) { Title = title };
                 else if (RecurrentItems.Any(r => r.Name == title))
-                {
-                    string nodeType = RecurrentItems.First(r => r.Name == title).Type;
-                    node = new RecurrentNode(nodeType) { Title = title };
-                }
-                // 6. TransformationNode
+                    node = new RecurrentNode(RecurrentItems.First(r => r.Name == title).Type) { Title = title };
                 else if (TransformationItems.Any(t => t.Name == title))
-                {
-                    string nodeType = TransformationItems.First(t => t.Name == title).Type;
-                    node = new TransformationNode(nodeType) { Title = title };
-                }
-                // 7. 기본 DatasetNode
+                    node = new TransformationNode(TransformationItems.First(t => t.Name == title).Type) { Title = title };
                 else
-                {
                     node = new DatasetNode { Title = title };
-                }
 
-                // UIElement 이벤트 등록
+                node.SetOptions(itemData.Hyperparameters.ToDictionary(kv => kv.Key, kv => (object)kv.Value));
+
                 if (node is UIElement element)
                 {
                     element.PointerPressed += Node_PointerPressed;
@@ -142,10 +123,8 @@ namespace ArkBlocks.Pages
                     element.PointerReleased += Node_PointerReleased;
                 }
 
-                // 포트 이벤트 등록
                 node.RegisterPortEvents(Port_PointerPressed, Port_PointerEntered, Port_PointerExited);
 
-                // CanvasItem 생성 및 위치 설정
                 var item = new CanvasItem
                 {
                     Left = itemData.Left,
@@ -162,7 +141,6 @@ namespace ArkBlocks.Pages
                 Items.Add(item);
             }
 
-            // 연결 처리
             var pendingConnections = new List<Connection>();
             foreach (var itemData in project.CanvasItems)
             {
@@ -178,13 +156,8 @@ namespace ArkBlocks.Pages
                     var toNode = toItem.Element as ICanvasNode;
                     if (fromNode == null || toNode == null) continue;
 
-                    var fromPort = connData.FromPortName == "Top"
-                        ? fromNode.TopPortEllipse
-                        : fromNode.BottomPortEllipse;
-
-                    var toPort = connData.ToPortName == "Top"
-                        ? toNode.TopPortEllipse
-                        : toNode.BottomPortEllipse;
+                    var fromPort = connData.FromPortName == "Top" ? fromNode.TopPortEllipse : fromNode.BottomPortEllipse;
+                    var toPort = connData.ToPortName == "Top" ? toNode.TopPortEllipse : toNode.BottomPortEllipse;
 
                     if (fromPort == null || toPort == null) continue;
 
@@ -213,7 +186,6 @@ namespace ArkBlocks.Pages
                 }
             }
 
-            // 시각화 애니메이션
             async void FinalRefresh()
             {
                 await Task.Delay(120);
@@ -241,9 +213,7 @@ namespace ArkBlocks.Pages
             }
 
             MainCanvas.UpdateLayout();
-            MainCanvas.DispatcherQueue.TryEnqueue(
-                Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FinalRefresh
-            );
+            MainCanvas.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FinalRefresh);
         }
         private void SaveCanvasToProject()
         {
@@ -254,8 +224,14 @@ namespace ArkBlocks.Pages
             for (int i = 0; i < Items.Count; i++)
             {
                 var item = Items[i];
-                var node = item.Element as ICanvasNode;
-                if (node == null) continue;
+                if (item.Element is not ICanvasNode node) continue;
+
+                node.NextNodeIds.Clear();
+                foreach (var conn in item.Connections.Where(c => c.From == item))
+                {
+                    if (conn.To.Element is ICanvasNode targetNode)
+                        node.NextNodeIds.Add(targetNode.Id);
+                }
 
                 var itemData = new CanvasItemData
                 {
@@ -264,23 +240,22 @@ namespace ArkBlocks.Pages
                     Top = item.Top,
                     Connections = item.Connections
                         .Where(c => c.From == item)
-                        .Select(c =>
+                        .Select(c => new ConnectionData
                         {
-                            string fromPortName = (c.FromPort == node.TopPortEllipse) ? "Top" : "Bottom";
-                            string toPortName = (c.To.Element as ICanvasNode)?.TopPortEllipse == c.ToPort ? "Top" : "Bottom";
+                            FromIndex = i,
+                            FromPortName = c.FromPort == node.TopPortEllipse ? "Top" : "Bottom",
+                            ToIndex = Items.IndexOf(c.To),
+                            ToPortName = (c.To.Element as ICanvasNode)?.TopPortEllipse == c.ToPort ? "Top" : "Bottom"
+                        }).ToList(),
 
-                            return new ConnectionData
-                            {
-                                FromIndex = i,
-                                FromPortName = fromPortName,
-                                ToIndex = Items.IndexOf(c.To),
-                                ToPortName = toPortName
-                            };
-                        }).ToList()
+                    Hyperparameters = node.GetOptions().ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? "")
                 };
 
                 _currentProject.CanvasItems.Add(itemData);
             }
+
+            string json = Control.Control.ModelExporter.ExportToJson(MainCanvas, Items);
+            
 
             if (_currentUser != null)
                 _ = ProjectStorage.UpdateProjectAsync(_currentUser.ID, _currentProject);
@@ -494,6 +469,7 @@ namespace ArkBlocks.Pages
         }
 
         #endregion
+
         #region 드래그
         private void Node_PointerPressed(object sender, PointerRoutedEventArgs e)
         {
@@ -605,7 +581,6 @@ namespace ArkBlocks.Pages
 
             _hoveredPort = nearestPort;
         }
-
         private void ResetPortFill(Ellipse port)
         {
             if (port.Name.Contains("TopPort"))
@@ -635,7 +610,6 @@ namespace ArkBlocks.Pages
                         var portCenter = port.TransformToVisual(MainCanvas)
                                              .TransformPoint(new Point(port.Width / 2, port.Height / 2));
                         var dist = Math.Sqrt(Math.Pow(portCenter.X - pos.X, 2) + Math.Pow(portCenter.Y - pos.Y, 2));
-
                         double radius = port.Width / 2 + margin;
 
                         if (dist <= radius && dist < nearestDist)
@@ -664,7 +638,6 @@ namespace ArkBlocks.Pages
                     {
                         Stroke = new SolidColorBrush(Microsoft.UI.Colors.Black),
                         StrokeThickness = 2,
-                        StrokeDashArray = null
                     };
 
                     MainCanvas.Children.Add(path);
@@ -682,7 +655,16 @@ namespace ArkBlocks.Pages
 
                     _startPortItem.Connections.Add(conn);
                     endItem.Connections.Add(conn);
+
                     UpdateBezier(path, _startPortElement, _hoveredPort);
+
+                    // 🔹 NextNodeIds 자동 갱신
+                    if (_startPortItem.Element is ICanvasNode fromNode &&
+                        endItem.Element is ICanvasNode toNode)
+                    {
+                        if (!fromNode.NextNodeIds.Contains(toNode.Id))
+                            fromNode.NextNodeIds.Add(toNode.Id);
+                    }
                 }
             }
 
@@ -700,6 +682,7 @@ namespace ArkBlocks.Pages
             MainCanvas.PointerMoved -= MainCanvas_PointerMovedForLine;
             MainCanvas.PointerReleased -= MainCanvas_PointerReleasedForLine;
 
+            // 🔹 연결 후 바로 프로젝트 저장 & JSON 갱신
             SaveCanvasToProject();
         }
 

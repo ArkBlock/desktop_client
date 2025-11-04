@@ -4,13 +4,15 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using System;
+using System.Collections.Generic;
 
 namespace ArkBlocks.Controls
 {
     public sealed partial class RegressionNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
-
+        public int Id { get; set; }
+        public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
 
@@ -101,5 +103,67 @@ namespace ArkBlocks.Controls
             TopPortEllipse.PointerExited += exited;
             BottomPortEllipse.PointerExited += exited;
         }
+
+        public Dictionary<string, object> GetOptions()
+        {
+            if (DensePanel.Visibility == Visibility.Visible)
+            {
+                return new Dictionary<string, object>
+                {
+                    ["Type"] = "Dense",
+                    ["Units"] = UnitsBox.Text,
+                    ["DenseActivation"] = DenseActivationBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                };
+            }
+            else if (ActivationPanel.Visibility == Visibility.Visible)
+            {
+                return new Dictionary<string, object>
+                {
+                    ["Type"] = "Activation",
+                    ["Activation"] = ActivationOnlyBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                };
+            }
+            return new();
+        }
+
+        public void SetOptions(Dictionary<string, object> options)
+        {
+            void SetTextBox(TextBox box, string key)
+            {
+                if (options.TryGetValue(key, out var val)) box.Text = val?.ToString() ?? "";
+            }
+
+            void SetComboBox(ComboBox combo, string key)
+            {
+                if (options.TryGetValue(key, out var val))
+                {
+                    foreach (ComboBoxItem item in combo.Items)
+                    {
+                        if ((item.Content?.ToString() ?? "") == val?.ToString())
+                        {
+                            combo.SelectedItem = item;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!options.TryGetValue("Type", out var type)) return;
+            string t = type?.ToString() ?? "Dense";
+
+            DensePanel.Visibility = t == "Dense" ? Visibility.Visible : Visibility.Collapsed;
+            ActivationPanel.Visibility = t == "Activation" ? Visibility.Visible : Visibility.Collapsed;
+
+            if (t == "Dense")
+            {
+                SetTextBox(UnitsBox, "Units");
+                SetComboBox(DenseActivationBox, "DenseActivation");
+            }
+            else if (t == "Activation")
+            {
+                SetComboBox(ActivationOnlyBox, "Activation");
+            }
+        }
+
     }
 }
