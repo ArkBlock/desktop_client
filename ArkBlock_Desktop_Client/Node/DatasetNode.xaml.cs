@@ -8,7 +8,7 @@ namespace ArkBlocks.Controls
 {
     public sealed partial class DatasetNode : UserControl, ICanvasNode
     {
-        public int Id { get; set; }
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
 
         public Ellipse TopPortEllipse => TopPort;

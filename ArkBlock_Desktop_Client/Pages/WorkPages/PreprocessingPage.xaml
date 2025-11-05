@@ -1,0 +1,145 @@
+<Page
+    x:Class="ArkBlocks.Pages.PreprocessingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:model="using:ArkBlocks.Model"
+    Background="#F5F5F7">
+
+    <Grid Padding="24">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16">
+                <!-- 헤더 -->
+                <TextBlock Text="데이터셋 전처리" 
+                           FontSize="32" 
+                           FontWeight="Bold" 
+                           Foreground="#27272A" 
+                           Margin="0,0,0,12"/>
+
+                <!-- 클래스 추가 영역 -->
+                <Border Background="White" 
+                        CornerRadius="12" 
+                        Padding="20" 
+                        BorderBrush="#D1D5DB" 
+                        BorderThickness="1">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="클래스 추가" 
+                                   FontSize="20" 
+                                   FontWeight="SemiBold"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Name="ClassNameBox" 
+                                     Width="300" 
+                                     PlaceholderText="새 클래스 이름 입력..."
+                                     Height="40"/>
+                            <Button Content="클래스 추가" 
+                                    Click="AddImageClass_Click"
+                                    Background="#3B82F6" 
+                                    Foreground="White"
+                                    Width="120" 
+                                    Height="40" 
+                                    CornerRadius="8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 클래스 목록 -->
+                <ItemsControl x:Name="ImageClassList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="model:ImageClassModel">
+                            <Border Background="White"
+                                    BorderBrush="#D1D5DB" 
+                                    BorderThickness="1" 
+                                    CornerRadius="12" 
+                                    Padding="20" 
+                                    Margin="0,0,0,12">
+                                <StackPanel Spacing="12">
+                                    <!-- 클래스 헤더 -->
+                                    <StackPanel Orientation="Horizontal" 
+                                                Spacing="12" 
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Name}" 
+                                                   FontSize="22" 
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center"/>
+
+                                        <Button Content="이미지 추가" 
+                                                Click="UploadImages_Click" 
+                                                Tag="{x:Bind Name}"
+                                                Background="#10B981" 
+                                                Foreground="White" 
+                                                BorderThickness="0" 
+                                                CornerRadius="8" 
+                                                Width="120" 
+                                                Height="36"/>
+
+                                        <Button Content="삭제" 
+                                                Click="DeleteClass_Click" 
+                                                Tag="{x:Bind Name}"
+                                                Background="#EF4444" 
+                                                Foreground="White" 
+                                                BorderThickness="0" 
+                                                CornerRadius="8" 
+                                                Width="80" 
+                                                Height="36"/>
+                                    </StackPanel>
+
+                                    <!-- 이미지 그리드 -->
+                                    <ItemsControl ItemsSource="{x:Bind Images}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VariableSizedWrapGrid Orientation="Horizontal" 
+                                                                       ItemWidth="120" 
+                                                                       ItemHeight="120"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="#D1D5DB" 
+                                                        BorderThickness="1" 
+                                                        CornerRadius="8" 
+                                                        Margin="4">
+                                                    <Image Source="{Binding}" 
+                                                           Width="110" 
+                                                           Height="110" 
+                                                           Stretch="UniformToFill"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 데이터셋 저장 영역 -->
+                <Border Background="White" 
+                        CornerRadius="12" 
+                        Padding="20" 
+                        BorderBrush="#D1D5DB" 
+                        BorderThickness="1">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="데이터셋 저장" 
+                                   FontSize="20" 
+                                   FontWeight="SemiBold"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Name="DatasetNameTextBox" 
+                                     Width="300" 
+                                     PlaceholderText="데이터셋 이름 입력 (예: MyAnimals)"
+                                     Height="40"/>
+                            <Button Content="데이터셋 저장" 
+                                    Click="SaveDataset_Click"
+                                    Background="#F59E0B" 
+                                    Foreground="White" 
+                                    Width="140" 
+                                    Height="40" 
+                                    CornerRadius="8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

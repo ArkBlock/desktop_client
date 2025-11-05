@@ -11,11 +11,11 @@ namespace ArkBlocks.Controls
     public sealed partial class NormalizationNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
+        private string _nodeType = "";
 
-        private string _nodeType;
-
-        public int Id { get; set; }
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
+
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
 
@@ -25,15 +25,22 @@ namespace ArkBlocks.Controls
             set => NodeTitle.Text = value;
         }
 
-        // type을 받아서 해당 옵션만 표시하도록 하는 생성자
-        public NormalizationNode(string type)
+        // ✅ 기본 생성자
+        public NormalizationNode()
         {
             this.InitializeComponent();
-            _nodeType = type;
+            SetupNodeBorderEffects();
+        }
 
-            Title = type;
-            UpdatePanelVisibility();
+        // ✅ 타입 지정 생성자
+        public NormalizationNode(string type) : this()
+        {
+            InitializeByType(type);
+        }
 
+        // ✅ hover 효과 통일
+        private void SetupNodeBorderEffects()
+        {
             NodeBorder.PointerEntered += (s, e) =>
             {
                 NodeBorder.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.LightGray);
@@ -44,12 +51,16 @@ namespace ArkBlocks.Controls
             };
         }
 
-        private void UpdatePanelVisibility()
+        // ✅ 타입별 패널 표시
+        private void InitializeByType(string type)
         {
+            _nodeType = type;
+            Title = type;
+
             DropoutPanel.Visibility = Visibility.Collapsed;
             BatchNormPanel.Visibility = Visibility.Collapsed;
 
-            switch (_nodeType)
+            switch (type)
             {
                 case "Dropout":
                     DropoutPanel.Visibility = Visibility.Visible;
@@ -60,6 +71,7 @@ namespace ArkBlocks.Controls
             }
         }
 
+        // ✅ 옵션 패널 토글 애니메이션
         private void SettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ToggleOptions();
@@ -105,6 +117,7 @@ namespace ArkBlocks.Controls
             _isExpanded = !_isExpanded;
         }
 
+        // ✅ 포트 이벤트 등록
         public void RegisterPortEvents(PointerEventHandler pressed, PointerEventHandler entered, PointerEventHandler exited)
         {
             TopPortEllipse.PointerPressed += pressed;
@@ -117,6 +130,7 @@ namespace ArkBlocks.Controls
             BottomPortEllipse.PointerExited += exited;
         }
 
+        // ✅ 옵션 추출
         public Dictionary<string, object> GetOptions()
         {
             var dict = new Dictionary<string, object>();
@@ -140,6 +154,7 @@ namespace ArkBlocks.Controls
             return dict;
         }
 
+        // ✅ 옵션 복원
         public void SetOptions(Dictionary<string, object> options)
         {
             void SetTextBox(TextBox box, string key)
@@ -153,7 +168,6 @@ namespace ArkBlocks.Controls
                 if (options.TryGetValue(key, out var val))
                     box.IsChecked = val is bool b ? b : bool.TryParse(val?.ToString(), out var parsed) && parsed;
             }
-
             if (_nodeType == "Dropout")
             {
                 SetTextBox(RateBox, "rate");

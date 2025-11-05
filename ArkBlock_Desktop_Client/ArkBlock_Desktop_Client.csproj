@@ -17,6 +17,9 @@
     <EmbeddedResource Remove="AI\**" />
     <None Remove="AI\**" />
   </ItemGroup>
+  <ItemGroup>
+    <None Remove="Pages\WorkPages\PreprocessingPage.xaml" />
+  </ItemGroup>
 
   <ItemGroup>
     <Content Include="Assets\SplashScreen.scale-200.png" />
@@ -57,6 +60,11 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Utils\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Pages\WorkPages\PreprocessingPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Page Update="Pages\BasicPages\Login.xaml">

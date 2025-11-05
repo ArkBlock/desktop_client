@@ -11,7 +11,7 @@ namespace ArkBlocks.Controls
     public sealed partial class ConvolutionNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
-        public int Id { get; set; }
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
 
         public Ellipse TopPortEllipse => TopPort;
@@ -91,7 +91,6 @@ namespace ArkBlocks.Controls
             }
         }
 
-        // ✅ 옵션 접기/펼치기
         private void SettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ToggleOptions();

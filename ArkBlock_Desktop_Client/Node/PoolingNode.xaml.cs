@@ -12,7 +12,8 @@ namespace ArkBlocks.Controls
     {
         private bool _isExpanded = false;
         private string _poolType;
-        public int Id { get; set; }
+
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
@@ -23,17 +24,10 @@ namespace ArkBlocks.Controls
             set => NodeTitle.Text = value;
         }
 
-        // Pooling 옵션
-        public string PoolSize => PoolSizeBox.Text;
-        public string Strides => StridesBox.Text;
-        public string Padding => (PaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-
-        // 타입 받는 생성자
         public PoolingNode(string type)
         {
             this.InitializeComponent();
             _poolType = type;
-
             Title = type;
 
             NodeBorder.PointerEntered += (s, e) =>
@@ -69,7 +63,6 @@ namespace ArkBlocks.Controls
                 sb.Children.Add(scaleAnim);
                 sb.Children.Add(opacityAnim);
                 sb.Begin();
-
                 OptionsPanel.Height = 0;
             }
             else
@@ -107,7 +100,7 @@ namespace ArkBlocks.Controls
             {
                 ["poolsize"] = PoolSizeBox.Text,
                 ["strides"] = StridesBox.Text,
-                ["padding"] = PaddingBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                ["padding"] = (PaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? ""
             };
         }
 

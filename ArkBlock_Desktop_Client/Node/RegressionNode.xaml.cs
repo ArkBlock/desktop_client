@@ -11,8 +11,9 @@ namespace ArkBlocks.Controls
     public sealed partial class RegressionNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
-        public int Id { get; set; }
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
+
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
 
@@ -29,14 +30,22 @@ namespace ArkBlocks.Controls
         // Activation 속성
         public string Activation => (ActivationOnlyBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
 
-        public RegressionNode(string nodeType)
+        // ✅ 기본 생성자
+        public RegressionNode()
         {
             this.InitializeComponent();
+            SetupNodeBorderEffects();
+        }
 
-            // nodeType에 따라 패널 자동 표시
-            DensePanel.Visibility = nodeType == "Dense" ? Visibility.Visible : Visibility.Collapsed;
-            ActivationPanel.Visibility = nodeType == "Activation" ? Visibility.Visible : Visibility.Collapsed;
+        // ✅ 타입 지정 생성자
+        public RegressionNode(string type) : this()
+        {
+            InitializeByType(type);
+        }
 
+        // ✅ hover 효과
+        private void SetupNodeBorderEffects()
+        {
             NodeBorder.PointerEntered += (s, e) =>
             {
                 NodeBorder.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.LightGray);
@@ -47,6 +56,16 @@ namespace ArkBlocks.Controls
             };
         }
 
+        // ✅ 타입별 UI 전환
+        private void InitializeByType(string type)
+        {
+            Title = type;
+
+            DensePanel.Visibility = type == "Dense" ? Visibility.Visible : Visibility.Collapsed;
+            ActivationPanel.Visibility = type == "Activation" ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // ✅ 설정 버튼 클릭 시 애니메이션
         private void SettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ToggleOptions();
@@ -92,6 +111,7 @@ namespace ArkBlocks.Controls
             _isExpanded = !_isExpanded;
         }
 
+        // ✅ 포트 이벤트 등록
         public void RegisterPortEvents(PointerEventHandler pressed, PointerEventHandler entered, PointerEventHandler exited)
         {
             TopPortEllipse.PointerPressed += pressed;
@@ -104,6 +124,7 @@ namespace ArkBlocks.Controls
             BottomPortEllipse.PointerExited += exited;
         }
 
+        // ✅ 옵션 추출 (Type 키 제거됨)
         public Dictionary<string, object> GetOptions()
         {
             if (DensePanel.Visibility == Visibility.Visible)
@@ -121,14 +142,17 @@ namespace ArkBlocks.Controls
                     ["activation"] = ActivationOnlyBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
                 };
             }
+
             return new();
         }
 
+        // ✅ 옵션 복원 (Type 키 사용 안함)
         public void SetOptions(Dictionary<string, object> options)
         {
             void SetTextBox(TextBox box, string key)
             {
-                if (options.TryGetValue(key, out var val)) box.Text = val?.ToString() ?? "";
+                if (options.TryGetValue(key, out var val))
+                    box.Text = val?.ToString() ?? "";
             }
 
             void SetComboBox(ComboBox combo, string key)
@@ -146,22 +170,16 @@ namespace ArkBlocks.Controls
                 }
             }
 
-            if (!options.TryGetValue("Type", out var type)) return;
-            string t = type?.ToString() ?? "Dense";
-
-            DensePanel.Visibility = t == "Dense" ? Visibility.Visible : Visibility.Collapsed;
-            ActivationPanel.Visibility = t == "Activation" ? Visibility.Visible : Visibility.Collapsed;
-
-            if (t == "Dense")
+            // 이미 노드 타입에 따라 초기화된 상태라고 가정 (InitializeByType은 외부에서 호출됨)
+            if (DensePanel.Visibility == Visibility.Visible)
             {
                 SetTextBox(UnitsBox, "units");
                 SetComboBox(DenseActivationBox, "activation");
             }
-            else if (t == "Activation")
+            else if (ActivationPanel.Visibility == Visibility.Visible)
             {
                 SetComboBox(ActivationOnlyBox, "activation");
             }
         }
-
     }
 }

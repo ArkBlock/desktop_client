@@ -11,7 +11,9 @@ namespace ArkBlocks.Controls
     public sealed partial class RecurrentNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
-        public int Id { get; set; }
+        private string _nodeType;
+
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
@@ -21,8 +23,6 @@ namespace ArkBlocks.Controls
             get => NodeTitle.Text;
             set => NodeTitle.Text = value;
         }
-
-        public string NodeType { get; private set; }
 
         // LSTM
         public string LSTMUnits => LSTMUnitsBox.Text;
@@ -37,7 +37,8 @@ namespace ArkBlocks.Controls
         public RecurrentNode(string nodeType)
         {
             this.InitializeComponent();
-            NodeType = nodeType;
+            _nodeType = nodeType;
+            Title = nodeType;
 
             NodeBorder.PointerEntered += (s, e) =>
             {
@@ -48,16 +49,15 @@ namespace ArkBlocks.Controls
                 NodeBorder.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemControlAcrylicWindowBrush"];
             };
 
-            // TypeBox 제거 → nodeType 기반으로 초기 상태 설정
-            InitializeByNodeType(nodeType);
+            InitializeByNodeType();
         }
 
-        private void InitializeByNodeType(string nodeType)
+        private void InitializeByNodeType()
         {
             LSTMPanel.Visibility = Visibility.Collapsed;
             SimpleRNNPanel.Visibility = Visibility.Collapsed;
 
-            switch (nodeType)
+            switch (_nodeType)
             {
                 case "LSTM":
                     LSTMPanel.Visibility = Visibility.Visible;
@@ -66,7 +66,8 @@ namespace ArkBlocks.Controls
                     SimpleRNNPanel.Visibility = Visibility.Visible;
                     break;
             }
-            NodeTitle.Text = nodeType;
+
+            NodeTitle.Text = _nodeType;
         }
 
         private void SettingsButton_Click(object sender, RoutedEventArgs e)
@@ -128,32 +129,30 @@ namespace ArkBlocks.Controls
 
         public Dictionary<string, object> GetOptions()
         {
-            if (NodeType == "LSTM")
+            var dict = new Dictionary<string, object>();
+
+            if (_nodeType == "LSTM")
             {
-                return new Dictionary<string, object>
-                {
-                    ["units"] = LSTMUnitsBox.Text,
-                    ["activation"] = LSTMActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
-                    ["recurrentactivation"] = RecurrentActivationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
-                };
+                dict["units"] = LSTMUnitsBox.Text;
+                dict["activation"] = (LSTMActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                dict["recurrentactivation"] = (RecurrentActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
             }
-            else if (NodeType == "SimpleRNN")
+            else if (_nodeType == "SimpleRNN")
             {
-                return new Dictionary<string, object>
-                {
-                    ["units"] = RNNUnitsBox.Text,
-                    ["activation"] = RNNActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
-                    ["usebias"] = UseBiasBox.IsChecked ?? false
-                };
+                dict["units"] = RNNUnitsBox.Text;
+                dict["activation"] = (RNNActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                dict["usebias"] = UseBiasBox.IsChecked ?? false;
             }
-            return new();
+
+            return dict;
         }
 
         public void SetOptions(Dictionary<string, object> options)
         {
             void SetTextBox(TextBox box, string key)
             {
-                if (options.TryGetValue(key, out var val)) box.Text = val?.ToString() ?? "";
+                if (options.TryGetValue(key, out var val))
+                    box.Text = val?.ToString() ?? "";
             }
 
             void SetComboBox(ComboBox combo, string key)
@@ -171,21 +170,20 @@ namespace ArkBlocks.Controls
                 }
             }
 
-            if (!options.TryGetValue("NodeType", out var type)) return;
-            NodeType = type?.ToString() ?? "LSTM";
-            InitializeByNodeType(NodeType);
+            InitializeByNodeType();
 
-            if (NodeType == "LSTM")
+            if (_nodeType == "LSTM")
             {
                 SetTextBox(LSTMUnitsBox, "units");
                 SetComboBox(LSTMActivationBox, "activation");
                 SetComboBox(RecurrentActivationBox, "recurrentactivation");
             }
-            else if (NodeType == "SimpleRNN")
+            else if (_nodeType == "SimpleRNN")
             {
                 SetTextBox(RNNUnitsBox, "units");
                 SetComboBox(RNNActivationBox, "activation");
-                UseBiasBox.IsChecked = options.TryGetValue("usebias", out var ub) && bool.Parse(ub?.ToString() ?? "false");
+                if (options.TryGetValue("usebias", out var ub))
+                    UseBiasBox.IsChecked = ub is bool b ? b : bool.TryParse(ub?.ToString(), out var parsed) && parsed;
             }
         }
     }

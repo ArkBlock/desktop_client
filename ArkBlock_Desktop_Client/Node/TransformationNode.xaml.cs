@@ -11,7 +11,9 @@ namespace ArkBlocks.Controls
     public sealed partial class TransformationNode : UserControl, ICanvasNode
     {
         private bool _isExpanded = false;
-        public int Id { get; set; }
+        private string _nodeType;
+         
+        public int Id { get; set; } = 0;
         public List<int> NextNodeIds { get; set; } = new();
         public Ellipse TopPortEllipse => TopPort;
         public Ellipse BottomPortEllipse => BottomPort;
@@ -22,24 +24,11 @@ namespace ArkBlocks.Controls
             set => NodeTitle.Text = value;
         }
 
-        // Reshape
-        public string TargetShape => TargetShapeBox.Text;
-
-        // ZeroPadding
-        public string Padding => PaddingBox.Text;
-        public string ZeroPaddingDataFormat => (ZeroPaddingDataFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-
-        // UpSampling
-        public string UpSampling1DSize => UpSampling1DSizeBox.Text;
-        public string UpSampling2DSize => UpSampling2DSizeBox.Text;
-        public string UpSampling2DDataFormat => (UpSampling2DDataFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        public string UpSampling2DInterpolation => (UpSampling2DInterpolationBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        public string UpSampling3DSize => UpSampling3DSizeBox.Text;
-        public string UpSampling3DDataFormat => (UpSampling3DDataFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-
         public TransformationNode(string nodeType)
         {
             this.InitializeComponent();
+            _nodeType = nodeType;
+            Title = nodeType;
 
             NodeBorder.PointerEntered += (s, e) =>
             {
@@ -50,15 +39,18 @@ namespace ArkBlocks.Controls
                 NodeBorder.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemControlAcrylicWindowBrush"];
             };
 
-            // 모든 패널 기본 숨김
+            UpdatePanelVisibility();
+        }
+
+        private void UpdatePanelVisibility()
+        {
             ReshapePanel.Visibility = Visibility.Collapsed;
             ZeroPaddingPanel.Visibility = Visibility.Collapsed;
             UpSampling1DPanel.Visibility = Visibility.Collapsed;
             UpSampling2DPanel.Visibility = Visibility.Collapsed;
             UpSampling3DPanel.Visibility = Visibility.Collapsed;
 
-            // nodeType에 맞는 패널만 표시
-            switch (nodeType)
+            switch (_nodeType)
             {
                 case "Reshape":
                     ReshapePanel.Visibility = Visibility.Visible;
@@ -139,47 +131,38 @@ namespace ArkBlocks.Controls
 
         public Dictionary<string, object> GetOptions()
         {
-            if (ReshapePanel.Visibility == Visibility.Visible)
+            var dict = new Dictionary<string, object>();
+
+            switch (_nodeType)
             {
-                return new Dictionary<string, object>
-                {
-                    ["targetshape"] = TargetShapeBox.Text
-                };
-            }
-            else if (ZeroPaddingPanel.Visibility == Visibility.Visible)
-            {
-                return new Dictionary<string, object>
-                {
-                    ["padding"] = PaddingBox.Text,
-                    ["dataformat"] = ZeroPaddingDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
-                };
-            }
-            else if (UpSampling1DPanel.Visibility == Visibility.Visible)
-            {
-                return new Dictionary<string, object>
-                {
-                    ["size"] = UpSampling1DSizeBox.Text
-                };
-            }
-            else if (UpSampling2DPanel.Visibility == Visibility.Visible)
-            {
-                return new Dictionary<string, object>
-                {
-                    ["size"] = UpSampling2DSizeBox.Text,
-                    ["dataformat"] = UpSampling2DDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : "",
-                    ["interpolation"] = UpSampling2DInterpolationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
-                };
-            }
-            else if (UpSampling3DPanel.Visibility == Visibility.Visible)
-            {
-                return new Dictionary<string, object>
-                {
-                    ["size"] = UpSampling3DSizeBox.Text,
-                    ["dataformat"] = UpSampling3DDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
-                };
+                case "Reshape":
+                    dict["targetshape"] = TargetShapeBox.Text;
+                    break;
+
+                case "ZeroPadding1D":
+                case "ZeroPadding2D":
+                case "ZeroPadding3D":
+                    dict["padding"] = PaddingBox.Text;
+                    dict["dataformat"] = (ZeroPaddingDataFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                    break;
+
+                case "UpSampling1D":
+                    dict["size"] = UpSampling1DSizeBox.Text;
+                    break;
+
+                case "UpSampling2D":
+                    dict["size"] = UpSampling2DSizeBox.Text;
+                    dict["dataformat"] = (UpSampling2DDataFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                    dict["interpolation"] = (UpSampling2DInterpolationBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                    break;
+
+                case "UpSampling3D":
+                    dict["size"] = UpSampling3DSizeBox.Text;
+                    dict["dataformat"] = (UpSampling3DDataFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                    break;
             }
 
-            return new Dictionary<string, object>();
+            return dict;
         }
 
         public void SetOptions(Dictionary<string, object> options)
@@ -204,44 +187,34 @@ namespace ArkBlocks.Controls
                 }
             }
 
-            // 모든 패널 숨기기
-            ReshapePanel.Visibility = Visibility.Collapsed;
-            ZeroPaddingPanel.Visibility = Visibility.Collapsed;
-            UpSampling1DPanel.Visibility = Visibility.Collapsed;
-            UpSampling2DPanel.Visibility = Visibility.Collapsed;
-            UpSampling3DPanel.Visibility = Visibility.Collapsed;
-
-            if (!options.TryGetValue("Type", out var typeObj)) return;
-            string type = typeObj?.ToString() ?? "";
-
-            switch (type)
+            switch (_nodeType)
             {
                 case "Reshape":
-                    ReshapePanel.Visibility = Visibility.Visible;
                     SetTextBox(TargetShapeBox, "targetshape");
                     break;
-                case "ZeroPadding":
-                    ZeroPaddingPanel.Visibility = Visibility.Visible;
+
+                case "ZeroPadding1D":
+                case "ZeroPadding2D":
+                case "ZeroPadding3D":
                     SetTextBox(PaddingBox, "padding");
                     SetComboBox(ZeroPaddingDataFormatBox, "dataformat");
                     break;
+
                 case "UpSampling1D":
-                    UpSampling1DPanel.Visibility = Visibility.Visible;
                     SetTextBox(UpSampling1DSizeBox, "size");
                     break;
+
                 case "UpSampling2D":
-                    UpSampling2DPanel.Visibility = Visibility.Visible;
                     SetTextBox(UpSampling2DSizeBox, "size");
                     SetComboBox(UpSampling2DDataFormatBox, "dataformat");
                     SetComboBox(UpSampling2DInterpolationBox, "interpolation");
                     break;
+
                 case "UpSampling3D":
-                    UpSampling3DPanel.Visibility = Visibility.Visible;
                     SetTextBox(UpSampling3DSizeBox, "size");
                     SetComboBox(UpSampling3DDataFormatBox, "dataformat");
                     break;
             }
         }
-
     }
 }
