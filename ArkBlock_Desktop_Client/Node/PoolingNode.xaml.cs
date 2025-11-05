@@ -105,9 +105,9 @@ namespace ArkBlocks.Controls
         {
             return new Dictionary<string, object>
             {
-                ["PoolSize"] = PoolSizeBox.Text,
-                ["Strides"] = StridesBox.Text,
-                ["Padding"] = PaddingBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                ["poolsize"] = PoolSizeBox.Text,
+                ["strides"] = StridesBox.Text,
+                ["padding"] = PaddingBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
             };
         }
 
@@ -134,9 +134,9 @@ namespace ArkBlocks.Controls
                 }
             }
 
-            SetTextBox(PoolSizeBox, "PoolSize");
-            SetTextBox(StridesBox, "Strides");
-            SetComboBox(PaddingBox, "Padding");
+            SetTextBox(PoolSizeBox, "poolsize");
+            SetTextBox(StridesBox, "strides");
+            SetComboBox(PaddingBox, "padding");
         }
     }
 }

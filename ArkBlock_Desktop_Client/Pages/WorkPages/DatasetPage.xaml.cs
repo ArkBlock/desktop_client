@@ -1,5 +1,6 @@
 ﻿using ArkBlocks.Controls;
 using ArkBlocks.Model;
+using CommunityToolkit.WinUI;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -215,9 +216,9 @@ namespace ArkBlocks.Pages
             MainCanvas.UpdateLayout();
             MainCanvas.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FinalRefresh);
         }
-        private void SaveCanvasToProject()
+        private string? SaveCanvasToProject()
         {
-            if (_currentProject == null) return;
+            if (_currentProject == null) return null;
 
             _currentProject.CanvasItems.Clear();
 
@@ -259,6 +260,8 @@ namespace ArkBlocks.Pages
 
             if (_currentUser != null)
                 _ = ProjectStorage.UpdateProjectAsync(_currentUser.ID, _currentProject);
+
+            return json;
         }
         private string GetProjectDatasetJsonPath()
         {
@@ -883,6 +886,109 @@ namespace ArkBlocks.Pages
                 InfoText.Text = $"{btn.Tag} 데이터셋 설명";
             }
         }
+        private async void CodeConversionButton_Click(object sender, RoutedEventArgs e)
+        {
+            string json = SaveCanvasToProject();
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                var errorDialog = new ContentDialog
+                {
+                    Title = "오류",
+                    Content = "모델 데이터가 비어 있습니다. 캔버스를 확인해주세요.",
+                    CloseButtonText = "확인",
+                    XamlRoot = this.Content.XamlRoot
+                };
+                await errorDialog.ShowAsync();
+                return;
+            }
+            var codeDialog = new ContentDialog
+            {
+                Title = "코드 변환 기능은 현재 지원되지 않습니다.",
+                Content = "이 기능은 향후 업데이트에서 제공될 예정입니다.",
+                CloseButtonText = "확인",
+                XamlRoot = this.Content.XamlRoot
+            };
+            await codeDialog.ShowAsync();
+        }
+        private async void TrainButton_Click(object sender, RoutedEventArgs e)
+        {
+            // 1. JSON 생성
+            string json = SaveCanvasToProject();
+
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                var errorDialog = new ContentDialog
+                {
+                    Title = "오류",
+                    Content = "모델 데이터가 비어 있습니다. 캔버스를 확인해주세요.",
+                    CloseButtonText = "확인",
+                    XamlRoot = this.Content.XamlRoot
+                };
+                await errorDialog.ShowAsync();
+                return;
+            }
+
+            // 2. JSON 미리보기 모달
+            var jsonDialog = new ContentDialog
+            {
+                Title = "모델 JSON 확인",
+                Content = new ScrollViewer
+                {
+                    Content = new TextBlock
+                    {
+                        Text = json,
+                        TextWrapping = TextWrapping.Wrap,
+                        FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"),
+                        FontSize = 13
+                    },
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    Height = 400,
+                    Width = 600
+                },
+                PrimaryButtonText = "이대로 학습 시작",
+                CloseButtonText = "취소",
+                XamlRoot = this.Content.XamlRoot
+            };
+
+            var confirmResult = await jsonDialog.ShowAsync();
+
+            if (confirmResult != ContentDialogResult.Primary)
+                return;
+            var trainingDialog = new ContentDialog
+            {
+                Title = "학습 중...",
+                Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children =
+            {
+                new TextBlock { Text = "모델이 학습 중입니다. 잠시만 기다려주세요.", FontSize = 15 },
+                new ProgressRing { IsActive = true, Width = 40, Height = 40, HorizontalAlignment = HorizontalAlignment.Center }
+            }
+                },
+                CloseButtonText = "닫기",
+                XamlRoot = this.Content.XamlRoot
+            };
+
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(2000);
+
+                await DispatcherQueue.EnqueueAsync(() =>
+                {
+                    trainingDialog.Content = new TextBlock
+                    {
+                        Text = "✅ 학습이 완료되었습니다!",
+                        FontSize = 18,
+                        Foreground = new SolidColorBrush(Microsoft.UI.Colors.Green)
+                    };
+                });
+            });
+
+            await trainingDialog.ShowAsync();
+        }
+
+
         private void CloseInfo_Click(object sender, RoutedEventArgs e) =>
             InfoCard.Visibility = Visibility.Collapsed;
         #endregion

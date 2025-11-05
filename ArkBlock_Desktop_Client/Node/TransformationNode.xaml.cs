@@ -143,44 +143,39 @@ namespace ArkBlocks.Controls
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "Reshape",
-                    ["TargetShape"] = TargetShapeBox.Text
+                    ["targetshape"] = TargetShapeBox.Text
                 };
             }
             else if (ZeroPaddingPanel.Visibility == Visibility.Visible)
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "ZeroPadding",
-                    ["Padding"] = PaddingBox.Text,
-                    ["ZeroPaddingDataFormat"] = ZeroPaddingDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                    ["padding"] = PaddingBox.Text,
+                    ["dataformat"] = ZeroPaddingDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
                 };
             }
             else if (UpSampling1DPanel.Visibility == Visibility.Visible)
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "UpSampling1D",
-                    ["UpSampling1DSize"] = UpSampling1DSizeBox.Text
+                    ["size"] = UpSampling1DSizeBox.Text
                 };
             }
             else if (UpSampling2DPanel.Visibility == Visibility.Visible)
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "UpSampling2D",
-                    ["UpSampling2DSize"] = UpSampling2DSizeBox.Text,
-                    ["UpSampling2DDataFormat"] = UpSampling2DDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : "",
-                    ["UpSampling2DInterpolation"] = UpSampling2DInterpolationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
+                    ["size"] = UpSampling2DSizeBox.Text,
+                    ["dataformat"] = UpSampling2DDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : "",
+                    ["interpolation"] = UpSampling2DInterpolationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
                 };
             }
             else if (UpSampling3DPanel.Visibility == Visibility.Visible)
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "UpSampling3D",
-                    ["UpSampling3DSize"] = UpSampling3DSizeBox.Text,
-                    ["UpSampling3DDataFormat"] = UpSampling3DDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                    ["size"] = UpSampling3DSizeBox.Text,
+                    ["dataformat"] = UpSampling3DDataFormatBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
                 };
             }
 
@@ -223,27 +218,27 @@ namespace ArkBlocks.Controls
             {
                 case "Reshape":
                     ReshapePanel.Visibility = Visibility.Visible;
-                    SetTextBox(TargetShapeBox, "TargetShape");
+                    SetTextBox(TargetShapeBox, "targetshape");
                     break;
                 case "ZeroPadding":
                     ZeroPaddingPanel.Visibility = Visibility.Visible;
-                    SetTextBox(PaddingBox, "Padding");
-                    SetComboBox(ZeroPaddingDataFormatBox, "ZeroPaddingDataFormat");
+                    SetTextBox(PaddingBox, "padding");
+                    SetComboBox(ZeroPaddingDataFormatBox, "dataformat");
                     break;
                 case "UpSampling1D":
                     UpSampling1DPanel.Visibility = Visibility.Visible;
-                    SetTextBox(UpSampling1DSizeBox, "UpSampling1DSize");
+                    SetTextBox(UpSampling1DSizeBox, "size");
                     break;
                 case "UpSampling2D":
                     UpSampling2DPanel.Visibility = Visibility.Visible;
-                    SetTextBox(UpSampling2DSizeBox, "UpSampling2DSize");
-                    SetComboBox(UpSampling2DDataFormatBox, "UpSampling2DDataFormat");
-                    SetComboBox(UpSampling2DInterpolationBox, "UpSampling2DInterpolation");
+                    SetTextBox(UpSampling2DSizeBox, "size");
+                    SetComboBox(UpSampling2DDataFormatBox, "dataformat");
+                    SetComboBox(UpSampling2DInterpolationBox, "interpolation");
                     break;
                 case "UpSampling3D":
                     UpSampling3DPanel.Visibility = Visibility.Visible;
-                    SetTextBox(UpSampling3DSizeBox, "UpSampling3DSize");
-                    SetComboBox(UpSampling3DDataFormatBox, "UpSampling3DDataFormat");
+                    SetTextBox(UpSampling3DSizeBox, "size");
+                    SetComboBox(UpSampling3DDataFormatBox, "dataformat");
                     break;
             }
         }

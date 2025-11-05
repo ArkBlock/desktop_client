@@ -349,14 +349,40 @@
                     </Button>
                 </StackPanel>
 
-                <!-- 학습하기 버튼 -->
-                <Button Width="120" Height="40" Background="#F59E0B" Foreground="White" BorderThickness="0" CornerRadius="8"
-                        HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                        Margin="0,0,20,20"
-                        ToolTipService.ToolTip="학습하기">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="20" Text="" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Button x:Name="CodeConversionButton"
+        Width="120" Height="40"
+        Background="#3B82F6"
+        Foreground="White"
+        BorderThickness="0"
+        CornerRadius="8"
+        HorizontalAlignment="Right"
+        VerticalAlignment="Bottom"
+        Margin="0,0,20,70"
+        ToolTipService.ToolTip="코드변환"
+        Click="CodeConversionButton_Click">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                        <FontIcon Glyph="&#xe943;" FontFamily="Segoe MDL2 Assets" FontSize="18"/>
+                        <TextBlock Text="코드변환" FontSize="14" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
 
+                <!-- 학습하기 버튼 -->
+                <Button x:Name="TrainButton"
+        Width="120" Height="40"
+        Background="#F59E0B"
+        Foreground="White"
+        BorderThickness="0"
+        CornerRadius="8"
+        HorizontalAlignment="Right"
+        VerticalAlignment="Bottom"
+        Margin="0,0,20,20"
+        ToolTipService.ToolTip="학습하기"
+        Click="TrainButton_Click">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                        <FontIcon Glyph="&#xe82d;" FontFamily="Segoe MDL2 Assets" FontSize="18"/>
+                        <TextBlock Text="학습하기" FontSize="14" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <!-- InfoCard -->
                 <Border x:Name="InfoCard"
                         Width="800" Height="300"

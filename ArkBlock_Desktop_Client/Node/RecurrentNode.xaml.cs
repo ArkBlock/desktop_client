@@ -132,20 +132,18 @@ namespace ArkBlocks.Controls
             {
                 return new Dictionary<string, object>
                 {
-                    ["NodeType"] = NodeType,
-                    ["LSTMUnits"] = LSTMUnitsBox.Text,
-                    ["LSTMActivation"] = LSTMActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
-                    ["RecurrentActivation"] = RecurrentActivationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
+                    ["units"] = LSTMUnitsBox.Text,
+                    ["activation"] = LSTMActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
+                    ["recurrentactivation"] = RecurrentActivationBox.SelectedItem is ComboBoxItem item2 ? item2.Content?.ToString() ?? "" : ""
                 };
             }
             else if (NodeType == "SimpleRNN")
             {
                 return new Dictionary<string, object>
                 {
-                    ["NodeType"] = NodeType,
-                    ["RNNUnits"] = RNNUnitsBox.Text,
-                    ["RNNActivation"] = RNNActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
-                    ["UseBias"] = UseBiasBox.IsChecked ?? false
+                    ["units"] = RNNUnitsBox.Text,
+                    ["activation"] = RNNActivationBox.SelectedItem is ComboBoxItem item1 ? item1.Content?.ToString() ?? "" : "",
+                    ["usebias"] = UseBiasBox.IsChecked ?? false
                 };
             }
             return new();
@@ -179,15 +177,15 @@ namespace ArkBlocks.Controls
 
             if (NodeType == "LSTM")
             {
-                SetTextBox(LSTMUnitsBox, "LSTMUnits");
-                SetComboBox(LSTMActivationBox, "LSTMActivation");
-                SetComboBox(RecurrentActivationBox, "RecurrentActivation");
+                SetTextBox(LSTMUnitsBox, "units");
+                SetComboBox(LSTMActivationBox, "activation");
+                SetComboBox(RecurrentActivationBox, "recurrentactivation");
             }
             else if (NodeType == "SimpleRNN")
             {
-                SetTextBox(RNNUnitsBox, "RNNUnits");
-                SetComboBox(RNNActivationBox, "RNNActivation");
-                UseBiasBox.IsChecked = options.TryGetValue("UseBias", out var ub) && bool.Parse(ub?.ToString() ?? "false");
+                SetTextBox(RNNUnitsBox, "units");
+                SetComboBox(RNNActivationBox, "activation");
+                UseBiasBox.IsChecked = options.TryGetValue("usebias", out var ub) && bool.Parse(ub?.ToString() ?? "false");
             }
         }
     }

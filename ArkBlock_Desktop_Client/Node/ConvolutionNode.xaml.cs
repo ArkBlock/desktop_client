@@ -142,23 +142,23 @@ namespace ArkBlocks.Controls
             {
                 return new Dictionary<string, object>
                 {
-                    ["Filters"] = FiltersBox.Text,
-                    ["KernelSize"] = KernelBox.Text,
-                    ["Strides"] = StridesBox.Text,
-                    ["Padding"] = (PaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString(),
-                    ["Activation"] = (ActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                    ["filters"] = FiltersBox.Text,
+                    ["kernelsize"] = KernelBox.Text,
+                    ["strides"] = StridesBox.Text,
+                    ["padding"] = (PaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString(),
+                    ["activation"] = (ActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
                 };
             }
             else if (SeparableConvPanel.Visibility == Visibility.Visible)
             {
                 return new Dictionary<string, object>
                 {
-                    ["Filters"] = SepFiltersBox.Text,
-                    ["KernelSize"] = SepKernelBox.Text,
-                    ["Strides"] = SepStridesBox.Text,
-                    ["Padding"] = (SepPaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString(),
-                    ["DepthMultiplier"] = DepthMultiplierBox.Text,
-                    ["Activation"] = (SepActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                    ["filters"] = SepFiltersBox.Text,
+                    ["kernelsize"] = SepKernelBox.Text,
+                    ["strides"] = SepStridesBox.Text,
+                    ["padding"] = (SepPaddingBox.SelectedItem as ComboBoxItem)?.Content?.ToString(),
+                    ["depthmultiplier"] = DepthMultiplierBox.Text,
+                    ["activation"] = (SepActivationBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
                 };
             }
             return new();
@@ -187,20 +187,20 @@ namespace ArkBlocks.Controls
 
             if (ConvPanel.Visibility == Visibility.Visible)
             {
-                SetTextBox(FiltersBox, "Filters");
-                SetTextBox(KernelBox, "KernelSize");
-                SetTextBox(StridesBox, "Strides");
-                SetComboBox(PaddingBox, "Padding");
-                SetComboBox(ActivationBox, "Activation");
+                SetTextBox(FiltersBox, "filters");
+                SetTextBox(KernelBox, "kernelsize");
+                SetTextBox(StridesBox, "strides");
+                SetComboBox(PaddingBox, "padding");
+                SetComboBox(ActivationBox, "activation");
             }
             else if (SeparableConvPanel.Visibility == Visibility.Visible)
             {
-                SetTextBox(SepFiltersBox, "Filters");
-                SetTextBox(SepKernelBox, "KernelSize");
-                SetTextBox(SepStridesBox, "Strides");
-                SetComboBox(SepPaddingBox, "Padding");
-                SetTextBox(DepthMultiplierBox, "DepthMultiplier");
-                SetComboBox(SepActivationBox, "Activation");
+                SetTextBox(SepFiltersBox, "filters");
+                SetTextBox(SepKernelBox, "kernelsize");
+                SetTextBox(SepStridesBox, "strides");
+                SetComboBox(SepPaddingBox, "padding");
+                SetTextBox(DepthMultiplierBox, "depthmultiplier");
+                SetComboBox(SepActivationBox, "activation");
             }
         }
         public void RegisterPortEvents(PointerEventHandler pressed, PointerEventHandler entered, PointerEventHandler exited)

@@ -117,27 +117,24 @@ namespace ArkBlocks.Controls
             BottomPortEllipse.PointerExited += exited;
         }
 
-        // -------------------
-        // ✅ Hyperparameters 접근용
-        // -------------------
         public Dictionary<string, object> GetOptions()
         {
             var dict = new Dictionary<string, object>();
 
             if (_nodeType == "Dropout")
             {
-                dict["Rate"] = RateBox.Text;
-                dict["Seed"] = SeedBox.Text;
+                dict["rate"] = RateBox.Text;
+                dict["seed"] = SeedBox.Text;
             }
             else if (_nodeType == "BatchNormalization")
             {
-                dict["Axis"] = AxisBox.Text;
-                dict["Momentum"] = MomentumBox.Text;
-                dict["Epsilon"] = EpsilonBox.Text;
-                dict["Center"] = CenterBox.IsChecked ?? false;
-                dict["Scale"] = ScaleBox.IsChecked ?? false;
-                dict["BetaInitializer"] = BetaInitBox.Text;
-                dict["GammaInitializer"] = GammaInitBox.Text;
+                dict["axis"] = AxisBox.Text;
+                dict["momentum"] = MomentumBox.Text;
+                dict["epsilon"] = EpsilonBox.Text;
+                dict["center"] = CenterBox.IsChecked ?? false;
+                dict["scale"] = ScaleBox.IsChecked ?? false;
+                dict["betaInitializer"] = BetaInitBox.Text;
+                dict["gammaInitializer"] = GammaInitBox.Text;
             }
 
             return dict;
@@ -159,18 +156,18 @@ namespace ArkBlocks.Controls
 
             if (_nodeType == "Dropout")
             {
-                SetTextBox(RateBox, "Rate");
-                SetTextBox(SeedBox, "Seed");
+                SetTextBox(RateBox, "rate");
+                SetTextBox(SeedBox, "seed");
             }
             else if (_nodeType == "BatchNormalization")
             {
-                SetTextBox(AxisBox, "Axis");
-                SetTextBox(MomentumBox, "Momentum");
-                SetTextBox(EpsilonBox, "Epsilon");
-                SetCheckBox(CenterBox, "Center");
-                SetCheckBox(ScaleBox, "Scale");
-                SetTextBox(BetaInitBox, "BetaInitializer");
-                SetTextBox(GammaInitBox, "GammaInitializer");
+                SetTextBox(AxisBox, "axis");
+                SetTextBox(MomentumBox, "momentum");
+                SetTextBox(EpsilonBox, "epsilon");
+                SetCheckBox(CenterBox, "center");
+                SetCheckBox(ScaleBox, "scale");
+                SetTextBox(BetaInitBox, "betaInitializer");
+                SetTextBox(GammaInitBox, "gammaInitializer");
             }
         }
     }

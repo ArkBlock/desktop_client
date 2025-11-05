@@ -110,17 +110,15 @@ namespace ArkBlocks.Controls
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "Dense",
-                    ["Units"] = UnitsBox.Text,
-                    ["DenseActivation"] = DenseActivationBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                    ["units"] = UnitsBox.Text,
+                    ["activation"] = DenseActivationBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
                 };
             }
             else if (ActivationPanel.Visibility == Visibility.Visible)
             {
                 return new Dictionary<string, object>
                 {
-                    ["Type"] = "Activation",
-                    ["Activation"] = ActivationOnlyBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
+                    ["activation"] = ActivationOnlyBox.SelectedItem is ComboBoxItem item ? item.Content?.ToString() ?? "" : ""
                 };
             }
             return new();
@@ -156,12 +154,12 @@ namespace ArkBlocks.Controls
 
             if (t == "Dense")
             {
-                SetTextBox(UnitsBox, "Units");
-                SetComboBox(DenseActivationBox, "DenseActivation");
+                SetTextBox(UnitsBox, "units");
+                SetComboBox(DenseActivationBox, "activation");
             }
             else if (t == "Activation")
             {
-                SetComboBox(ActivationOnlyBox, "Activation");
+                SetComboBox(ActivationOnlyBox, "activation");
             }
         }
 
