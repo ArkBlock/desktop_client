@@ -79,30 +79,43 @@ namespace ArkBlocks.Pages
                 LoadAllDatasetsFromFolders();
             }
         }
+
         private void LoadProjectCanvas(ProjectModel project)
         {
             MainCanvas.Children.Clear();
             Items.Clear();
+
+            // ✅ ID 카운터 초기화
+            int nodeIdCounter = 1;
 
             foreach (var itemData in project.CanvasItems)
             {
                 string title = itemData.Title;
                 ICanvasNode node = null;
 
-                if (RegressionItems.Any(r => r.Name == title))
-                    node = new RegressionNode(RegressionItems.First(r => r.Name == title).Type) { Title = title };
-                else if (ConvolutionItems.Any(c => c.Name == title))
-                    node = new ConvolutionNode(ConvolutionItems.First(c => c.Name == title).Type) { Title = title };
-                else if (NormalizationItems.Any(n => n.Name == title))
-                    node = new NormalizationNode(NormalizationItems.First(n => n.Name == title).Type) { Title = title };
-                else if (PoolingItems.Any(p => p.Name == title))
-                    node = new PoolingNode(PoolingItems.First(p => p.Name == title).Type) { Title = title };
-                else if (RecurrentItems.Any(r => r.Name == title))
-                    node = new RecurrentNode(RecurrentItems.First(r => r.Name == title).Type) { Title = title };
-                else if (TransformationItems.Any(t => t.Name == title))
-                    node = new TransformationNode(TransformationItems.First(t => t.Name == title).Type) { Title = title };
+                // ✅ 모든 노드를 NodeControl로 통합
+                var allItems = RegressionItems
+                    .Concat(ConvolutionItems)
+                    .Concat(NormalizationItems)
+                    .Concat(PoolingItems)
+                    .Concat(RecurrentItems)
+                    .Concat(TransformationItems);
+
+                var foundItem = allItems.FirstOrDefault(i => i.Name == title);
+
+                if (foundItem != null)
+                {
+                    // Type을 가진 노드는 NodeControl로 생성
+                    node = new NodeControl(foundItem.Type) { Title = title };
+                }
                 else
-                    node = new DatasetNode { Title = title };
+                {
+                    // Dataset 등 기본 노드
+                    node = new NodeControl("Dataset") { Title = title };
+                }
+
+                // ✅ ID 할당 (로드 시에도 순서대로 ID 부여)
+                node.Id = nodeIdCounter++;
 
                 node.SetOptions(itemData.Hyperparameters.ToDictionary(kv => kv.Key, kv => (object)kv.Value));
 
@@ -205,6 +218,7 @@ namespace ArkBlocks.Pages
             MainCanvas.UpdateLayout();
             MainCanvas.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FinalRefresh);
         }
+
         private string? SaveCanvasToProject()
         {
             if (_currentProject == null) return null;
@@ -246,12 +260,12 @@ namespace ArkBlocks.Pages
 
             string json = Control.Control.ModelExporter.ExportToJson(MainCanvas, Items);
 
-
             if (_currentUser != null)
                 _ = ProjectStorage.UpdateProjectAsync(_currentUser.ID, _currentProject);
 
             return json;
         }
+
         private void LoadAllDatasetsFromFolders()
         {
             if (_currentProject == null) return;
@@ -268,11 +282,9 @@ namespace ArkBlocks.Pages
             {
                 var datasetName = IOPath.GetFileName(datasetDir);
 
-                // 중복 방지: 이미 DatasetItems에 있는 이름이면 추가하지 않음
                 if (DatasetItems.Any(d => d.Name == datasetName))
                     continue;
 
-                // 커스텀 데이터셋 추가
                 DatasetItems.Add(new DatasetItemModel
                 {
                     Name = datasetName,
@@ -280,6 +292,7 @@ namespace ArkBlocks.Pages
                 });
             }
         }
+
         private async Task SaveProjectImageAsync()
         {
             if (_currentProject == null) return;
@@ -298,6 +311,7 @@ namespace ArkBlocks.Pages
 
             Console.WriteLine(_currentProject.ImagePath);
         }
+
         private async Task SaveCanvasImageAsync(UIElement element, string fullPath)
         {
             var renderBitmap = new RenderTargetBitmap();
@@ -327,6 +341,7 @@ namespace ArkBlocks.Pages
                 await encoder.FlushAsync();
             }
         }
+
         private void LoadProjectBasicInfo()
         {
             // Dataset
@@ -372,6 +387,7 @@ namespace ArkBlocks.Pages
             RecurrentItems.Add(new DatasetItemModel { Name = "LSTM", Type = "LSTM", Path = "" });
             RecurrentItems.Add(new DatasetItemModel { Name = "SimpleRNN", Type = "SimpleRNN", Path = "" });
         }
+
         private string MakeSafeFilename(string name)
         {
             foreach (var c in IOPath.GetInvalidFileNameChars())
@@ -386,32 +402,34 @@ namespace ArkBlocks.Pages
             if (sender is not Button btn) return;
             var name = btn.Tag?.ToString() ?? "Node";
 
-            ICanvasNode node = null;
+            ICanvasNode node;
 
-            var categoryMap = new (IEnumerable<DatasetItemModel> Items, Func<string, ICanvasNode> Factory)[]
-            {
-        (RegressionItems, type => new RegressionNode(type)),
-        (ConvolutionItems, type => new ConvolutionNode(type)),
-        (NormalizationItems, type => new NormalizationNode(type)),
-        (PoolingItems, type => new PoolingNode(type)),
-        (RecurrentItems, type => new RecurrentNode(type)),
-        (TransformationItems, type => new TransformationNode(type))
-            };
+            // ✅ 모든 노드 타입을 통합하여 검색
+            var allItems = RegressionItems
+                .Concat(ConvolutionItems)
+                .Concat(NormalizationItems)
+                .Concat(PoolingItems)
+                .Concat(RecurrentItems)
+                .Concat(TransformationItems);
 
-            foreach (var (items, factory) in categoryMap)
+            var found = allItems.FirstOrDefault(i => i.Name == name);
+
+            if (found != null)
             {
-                var found = items.FirstOrDefault(i => i.Name == name);
-                if (found != null)
-                {
-                    node = factory(found.Type);
-                    break;
-                }
+                // ✅ Type을 가진 노드는 NodeControl로 생성
+                node = new NodeControl(found.Type) { Title = name };
+            }
+            else
+            {
+                // ✅ Dataset 등 기본 노드
+                node = new NodeControl("Dataset") { Title = name };
             }
 
-            if (node == null)
-                node = new DatasetNode { Title = name };
-            else
-                node.Title = name;
+            // ✅ 새 노드 추가 시 ID 할당 (기존 최대 ID + 1)
+            int maxId = Items.Count > 0
+                ? Items.Select(i => i.Element).OfType<ICanvasNode>().Max(n => n.Id)
+                : 0;
+            node.Id = maxId + 1;
 
             if (node is UIElement element)
             {
@@ -553,9 +571,9 @@ namespace ArkBlocks.Pages
         private void ResetPortFill(Ellipse port)
         {
             if (port.Name.Contains("TopPort"))
-                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.HotPink);
+                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.LightBlue);
             else
-                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.DeepSkyBlue);
+                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.LightGreen);
         }
         private void MainCanvas_PointerReleasedForLine(object sender, PointerRoutedEventArgs e)
         {
@@ -626,7 +644,6 @@ namespace ArkBlocks.Pages
 
                     UpdateBezier(path, _startPortElement, _hoveredPort);
 
-                    // 🔹 NextNodeIds 자동 갱신
                     if (_startPortItem.Element is ICanvasNode fromNode &&
                         endItem.Element is ICanvasNode toNode)
                     {
@@ -650,7 +667,6 @@ namespace ArkBlocks.Pages
             MainCanvas.PointerMoved -= MainCanvas_PointerMovedForLine;
             MainCanvas.PointerReleased -= MainCanvas_PointerReleasedForLine;
 
-            // 🔹 연결 후 바로 프로젝트 저장 & JSON 갱신
             SaveCanvasToProject();
         }
         private void Port_PointerEntered(object sender, PointerRoutedEventArgs e)
@@ -737,6 +753,7 @@ namespace ArkBlocks.Pages
 
             SendPathToBack(path);
         }
+
         private void UpdateBezierPreview(Path path, UIElement fromPort, Point mousePos)
         {
             var start = fromPort.TransformToVisual(MainCanvas)
@@ -780,6 +797,7 @@ namespace ArkBlocks.Pages
 
             SendPathToBack(path);
         }
+
         private void SendPathToBack(Path path)
         {
             if (MainCanvas.Children.Contains(path))
@@ -799,6 +817,7 @@ namespace ArkBlocks.Pages
 
             SaveCanvasToProject();
         }
+
         private void SortButton_Click(object sender, RoutedEventArgs e)
         {
             float top = 50;
@@ -811,6 +830,7 @@ namespace ArkBlocks.Pages
                     UpdateBezier(conn.Line, conn.FromPort, conn.ToPort);
             }
         }
+
         private async void AnimateMove(CanvasItem item, float newLeft, float newTop)
         {
             var visual = ElementCompositionPreview.GetElementVisual(item.Element);
@@ -830,6 +850,7 @@ namespace ArkBlocks.Pages
                     UpdateBezier(conn.Line, conn.FromPort, conn.ToPort);
             });
         }
+
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             var query = SearchBox.Text.ToLower();
@@ -839,6 +860,7 @@ namespace ArkBlocks.Pages
                     item.Visibility = tb.Text.ToLower().Contains(query) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
+
         private void InfoButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn)
@@ -848,6 +870,7 @@ namespace ArkBlocks.Pages
                 InfoText.Text = $"{btn.Tag} 데이터셋 설명";
             }
         }
+
         private async void CodeConversionButton_Click(object sender, RoutedEventArgs e)
         {
             string json = SaveCanvasToProject();
@@ -872,9 +895,9 @@ namespace ArkBlocks.Pages
             };
             await codeDialog.ShowAsync();
         }
+
         private async void TrainButton_Click(object sender, RoutedEventArgs e)
         {
-            // 1. JSON 생성
             string json = SaveCanvasToProject();
 
             if (string.IsNullOrWhiteSpace(json))
@@ -890,7 +913,6 @@ namespace ArkBlocks.Pages
                 return;
             }
 
-            // 2. JSON 미리보기 모달
             var jsonDialog = new ContentDialog
             {
                 Title = "모델 JSON 확인",
@@ -916,6 +938,7 @@ namespace ArkBlocks.Pages
 
             if (confirmResult != ContentDialogResult.Primary)
                 return;
+
             var trainingDialog = new ContentDialog
             {
                 Title = "학습 중...",
@@ -949,8 +972,10 @@ namespace ArkBlocks.Pages
 
             await trainingDialog.ShowAsync();
         }
+
         private void CloseInfo_Click(object sender, RoutedEventArgs e) =>
             InfoCard.Visibility = Visibility.Collapsed;
+
         private void OpenPreprocessingPage_Click(object sender, RoutedEventArgs e)
         {
             if (_currentProject != null && _currentUser != null)

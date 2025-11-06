@@ -92,6 +92,8 @@
             <!-- 전역 Converter 등록 -->
             <conv:BoolToErrorConverter x:Key="BoolToErrorConverter"/>
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            
+            
         </ResourceDictionary>
     </Application.Resources>
 </Application>

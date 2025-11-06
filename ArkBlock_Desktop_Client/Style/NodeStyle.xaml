@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 🌟 기본 노드 스타일 -->
+    <Style x:Key="NodeBaseStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="MinWidth" Value="200"/>
+        <Setter Property="Background" Value="{ThemeResource SystemControlAcrylicWindowBrush}"/>
+        <Setter Property="BorderBrush" Value="Gray"/>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <ThemeShadow/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 🟦 Convolution Node -->
+    <Style x:Key="ConvNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="#E3F2FD"/>
+        <Setter Property="BorderBrush" Value="#2196F3"/>
+    </Style>
+
+    <!-- 🟩 Dense Node -->
+    <Style x:Key="DensePanelStyle" TargetType="StackPanel">
+        <Setter Property="Background" Value="#E8F5E9"/>
+        <Setter Property="BorderBrush" Value="#4CAF50"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="8"/>
+    </Style>
+
+    <!-- 🟪 LSTM Node -->
+    <Style x:Key="LSTMNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="#F3E5F5"/>
+        <Setter Property="BorderBrush" Value="#9C27B0"/>
+    </Style>
+
+    <!-- 🟨 Pooling Node -->
+    <Style x:Key="PoolingNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="#FFF8E1"/>
+        <Setter Property="BorderBrush" Value="#FFB300"/>
+    </Style>
+
+</ResourceDictionary>

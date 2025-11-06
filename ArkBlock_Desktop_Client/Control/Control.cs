@@ -1,12 +1,13 @@
-﻿using ArkBlocks.Controls;
+﻿using ArkBlock.Data;
+using ArkBlocks.Controls;
 using ArkBlocks.Model;
-using Intelisense_test;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Shapes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ArkBlocks.Control
 {
@@ -14,10 +15,30 @@ namespace ArkBlocks.Control
     {
         public static class ModelExporter
         {
+            // ✅ 레이어 타입 목록 (Dataset이 아닌 것들)
+            private static readonly HashSet<string> LayerTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Dense", "Activation",
+               
+                "Conv1D", "Conv2D", "Conv3D", "SeparableConv1D", "SeparableConv2D",
+
+                "MaxPooling1D", "MaxPooling2D", "MaxPooling3D",
+                "AveragePooling1D", "AveragePooling2D", "AveragePooling3D",
+
+                "Dropout", "BatchNormalization",
+
+                "Flatten", "Reshape",
+                "UpSampling1D", "UpSampling2D", "UpSampling3D",
+                "ZeroPadding1D", "ZeroPadding2D", "ZeroPadding3D",
+
+                "LSTM", "SimpleRNN"
+            };
+
             public static string ExportToJson(Canvas canvas, IList<CanvasItem> items)
             {
                 var nodes = items.Select(i => i.Element).OfType<ICanvasNode>().ToList();
 
+                // Node Id 초기화
                 int nextId = 1;
                 foreach (var node in nodes)
                 {
@@ -25,6 +46,7 @@ namespace ArkBlocks.Control
                         node.Id = nextId++;
                 }
 
+                // NextNodeIds 설정
                 foreach (var item in items)
                 {
                     if (item.Element is ICanvasNode node)
@@ -38,10 +60,11 @@ namespace ArkBlocks.Control
                     }
                 }
 
+                // PrevNodeIds 맵 생성
                 var prevMap = new Dictionary<int, List<int>>();
                 foreach (var node in nodes)
                 {
-                    foreach (var nextNodeId in node.NextNodeIds) 
+                    foreach (var nextNodeId in node.NextNodeIds)
                     {
                         if (!prevMap.ContainsKey(nextNodeId))
                             prevMap[nextNodeId] = new List<int>();
@@ -49,19 +72,23 @@ namespace ArkBlocks.Control
                     }
                 }
 
-                var config = new ModelConfig();
+                var config = new ProjectConfig();
 
                 foreach (var node in nodes)
                 {
                     var options = node.GetOptions();
                     var prevIds = prevMap.ContainsKey(node.Id) ? prevMap[node.Id] : new List<int>();
 
-                    if (node is DatasetNode)
+                    if (IsDatasetNode(node))
                     {
-                        config.project.inputs.Add(new InputLayer
+                        // InputConfig 생성
+                        if (!Enum.TryParse<InputType>(node.Title, true, out var inputType))
+                            inputType = InputType.Custom;
+
+                        config.modelconfig.inputs.Add(new InputConfig
                         {
                             id = node.Id,
-                            type = node.Title.ToLower(),
+                            type = inputType,
                             options = options,
                             next_ids = node.NextNodeIds.ToList(),
                             prev_ids = prevIds.ToList(),
@@ -70,10 +97,14 @@ namespace ArkBlocks.Control
                     }
                     else
                     {
-                        config.project.layers.Add(new Layer
+                        // LayerConfig 생성
+                        if (!Enum.TryParse<LayerType>(node.Title, true, out var layerType))
+                            layerType = LayerType.Dense;
+
+                        config.modelconfig.layers.Add(new LayerConfig
                         {
                             id = node.Id,
-                            type = node.Title.ToLower(),
+                            type = layerType,
                             options = options,
                             next_ids = node.NextNodeIds.ToList(),
                             prev_ids = prevIds.ToList()
@@ -81,16 +112,21 @@ namespace ArkBlocks.Control
                     }
                 }
 
+                // JSON 직렬화 옵션: CamelCase + enum도 소문자로 직렬화
                 var optionsJson = new JsonSerializerOptions
                 {
                     WriteIndented = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
                 };
 
                 return JsonSerializer.Serialize(config, optionsJson);
             }
 
-
+            private static bool IsDatasetNode(ICanvasNode node)
+            {
+                return !LayerTypes.Contains(node.Title);
+            }
         }
 
         public static class CanvasConnectionHelper
@@ -103,7 +139,7 @@ namespace ArkBlocks.Control
                 foreach (var node in nodes)
                     node.NextNodeIds.Clear();
 
-                const double tolerance = 15; 
+                const double tolerance = 15;
 
                 foreach (var line in lines)
                 {

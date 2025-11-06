@@ -18,7 +18,9 @@
     <None Remove="AI\**" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="Node\NodeControl.xaml" />
     <None Remove="Pages\WorkPages\PreprocessingPage.xaml" />
+    <None Remove="Style\NodeStyle.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -60,6 +62,16 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Utils\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Style\NodeStyle.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Node\NodeControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Page Update="Pages\WorkPages\PreprocessingPage.xaml">
