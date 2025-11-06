@@ -1,5 +1,9 @@
-﻿using ArkBlocks.Controls;
-using ArkBlocks.Model;
+﻿using ArkBlock.Controls;
+using ArkBlock.Model;
+using CommunityToolkit.WinUI;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -9,26 +13,24 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.Storage.Streams;
-using WinRT;
 using IOPath = System.IO.Path;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
 
-namespace ArkBlocks.Pages
+namespace ArkBlock.Pages
 {
     public sealed partial class DatasetPage : Page
     {
@@ -47,7 +49,7 @@ namespace ArkBlocks.Pages
         private Microsoft.UI.Xaml.Shapes.Path? _previewPath;
         private Ellipse? _hoveredPort;
         private bool _isPortDragging = false;
-        
+
         private ProjectModel? _currentProject;
         private Models? _currentUser;
 
@@ -67,7 +69,7 @@ namespace ArkBlocks.Pages
 
             LoadProjectBasicInfo();
         }
-        
+
         #region 저장 및 복원
         protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
         {
@@ -79,62 +81,44 @@ namespace ArkBlocks.Pages
                 _currentUser = tuple.Item2;
 
                 LoadProjectCanvas(_currentProject);
-                LoadAllDatasetsFromFolders(); 
+                LoadAllDatasetsFromFolders();
             }
         }
+
         private void LoadProjectCanvas(ProjectModel project)
         {
             MainCanvas.Children.Clear();
             Items.Clear();
+
+            int nodeIdCounter = 1;
 
             foreach (var itemData in project.CanvasItems)
             {
                 string title = itemData.Title;
                 ICanvasNode node = null;
 
-                // 1. RegressionNode
-                if (RegressionItems.Any(r => r.Name == title))
+                var allItems = RegressionItems
+                    .Concat(ConvolutionItems)
+                    .Concat(NormalizationItems)
+                    .Concat(PoolingItems)
+                    .Concat(RecurrentItems)
+                    .Concat(TransformationItems);
+
+                var foundItem = allItems.FirstOrDefault(i => i.Name == title);
+
+                if (foundItem != null)
                 {
-                    string nodeType = RegressionItems.First(r => r.Name == title).Type;
-                    node = new RegressionNode(nodeType) { Title = title };
+                    node = new NodeControl(foundItem.Type) { Title = title };
                 }
-                // 2. ConvolutionNode
-                else if (ConvolutionItems.Any(c => c.Name == title))
-                {
-                    string nodeType = ConvolutionItems.First(c => c.Name == title).Type;
-                    node = new ConvolutionNode(nodeType) { Title = title };
-                }
-                // 3. NormalizationNode
-                else if (NormalizationItems.Any(n => n.Name == title))
-                {
-                    string nodeType = NormalizationItems.First(n => n.Name == title).Type;
-                    node = new NormalizationNode(nodeType) { Title = title };
-                }
-                // 4. PoolingNode
-                else if (PoolingItems.Any(p => p.Name == title))
-                {
-                    string nodeType = PoolingItems.First(p => p.Name == title).Type;
-                    node = new PoolingNode(nodeType) { Title = title };
-                }
-                // 5. RecurrentNode
-                else if (RecurrentItems.Any(r => r.Name == title))
-                {
-                    string nodeType = RecurrentItems.First(r => r.Name == title).Type;
-                    node = new RecurrentNode(nodeType) { Title = title };
-                }
-                // 6. TransformationNode
-                else if (TransformationItems.Any(t => t.Name == title))
-                {
-                    string nodeType = TransformationItems.First(t => t.Name == title).Type;
-                    node = new TransformationNode(nodeType) { Title = title };
-                }
-                // 7. 기본 DatasetNode
                 else
                 {
-                    node = new DatasetNode { Title = title };
+                    node = new NodeControl("Dataset") { Title = title };
                 }
 
-                // UIElement 이벤트 등록
+                node.Id = nodeIdCounter++;
+
+                node.SetOptions(itemData.Hyperparameters.ToDictionary(kv => kv.Key, kv => (object)kv.Value));
+
                 if (node is UIElement element)
                 {
                     element.PointerPressed += Node_PointerPressed;
@@ -142,10 +126,8 @@ namespace ArkBlocks.Pages
                     element.PointerReleased += Node_PointerReleased;
                 }
 
-                // 포트 이벤트 등록
                 node.RegisterPortEvents(Port_PointerPressed, Port_PointerEntered, Port_PointerExited);
 
-                // CanvasItem 생성 및 위치 설정
                 var item = new CanvasItem
                 {
                     Left = itemData.Left,
@@ -162,7 +144,6 @@ namespace ArkBlocks.Pages
                 Items.Add(item);
             }
 
-            // 연결 처리
             var pendingConnections = new List<Connection>();
             foreach (var itemData in project.CanvasItems)
             {
@@ -178,13 +159,8 @@ namespace ArkBlocks.Pages
                     var toNode = toItem.Element as ICanvasNode;
                     if (fromNode == null || toNode == null) continue;
 
-                    var fromPort = connData.FromPortName == "Top"
-                        ? fromNode.TopPortEllipse
-                        : fromNode.BottomPortEllipse;
-
-                    var toPort = connData.ToPortName == "Top"
-                        ? toNode.TopPortEllipse
-                        : toNode.BottomPortEllipse;
+                    var fromPort = connData.FromPortName == "Top" ? fromNode.TopPortEllipse : fromNode.BottomPortEllipse;
+                    var toPort = connData.ToPortName == "Top" ? toNode.TopPortEllipse : toNode.BottomPortEllipse;
 
                     if (fromPort == null || toPort == null) continue;
 
@@ -213,7 +189,6 @@ namespace ArkBlocks.Pages
                 }
             }
 
-            // 시각화 애니메이션
             async void FinalRefresh()
             {
                 await Task.Delay(120);
@@ -241,21 +216,26 @@ namespace ArkBlocks.Pages
             }
 
             MainCanvas.UpdateLayout();
-            MainCanvas.DispatcherQueue.TryEnqueue(
-                Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FinalRefresh
-            );
+            MainCanvas.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FinalRefresh);
         }
-        private void SaveCanvasToProject()
+
+        private string? SaveCanvasToProject()
         {
-            if (_currentProject == null) return;
+            if (_currentProject == null) return null;
 
             _currentProject.CanvasItems.Clear();
 
             for (int i = 0; i < Items.Count; i++)
             {
                 var item = Items[i];
-                var node = item.Element as ICanvasNode;
-                if (node == null) continue;
+                if (item.Element is not ICanvasNode node) continue;
+
+                node.NextNodeIds.Clear();
+                foreach (var conn in item.Connections.Where(c => c.From == item))
+                {
+                    if (conn.To.Element is ICanvasNode targetNode)
+                        node.NextNodeIds.Add(targetNode.Id);
+                }
 
                 var itemData = new CanvasItemData
                 {
@@ -264,41 +244,28 @@ namespace ArkBlocks.Pages
                     Top = item.Top,
                     Connections = item.Connections
                         .Where(c => c.From == item)
-                        .Select(c =>
+                        .Select(c => new ConnectionData
                         {
-                            string fromPortName = (c.FromPort == node.TopPortEllipse) ? "Top" : "Bottom";
-                            string toPortName = (c.To.Element as ICanvasNode)?.TopPortEllipse == c.ToPort ? "Top" : "Bottom";
+                            FromIndex = i,
+                            FromPortName = c.FromPort == node.TopPortEllipse ? "Top" : "Bottom",
+                            ToIndex = Items.IndexOf(c.To),
+                            ToPortName = (c.To.Element as ICanvasNode)?.TopPortEllipse == c.ToPort ? "Top" : "Bottom"
+                        }).ToList(),
 
-                            return new ConnectionData
-                            {
-                                FromIndex = i,
-                                FromPortName = fromPortName,
-                                ToIndex = Items.IndexOf(c.To),
-                                ToPortName = toPortName
-                            };
-                        }).ToList()
+                    Hyperparameters = node.GetOptions().ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? "")
                 };
 
                 _currentProject.CanvasItems.Add(itemData);
             }
 
+            string json = Control.Control.ModelExporter.ExportToJson(MainCanvas, Items);
+
             if (_currentUser != null)
                 _ = ProjectStorage.UpdateProjectAsync(_currentUser.ID, _currentProject);
-        }
-        private string GetProjectDatasetJsonPath()
-        {
-            if (_currentProject == null) return "";
 
-            var projectFolder = IOPath.Combine(
-                ApplicationData.Current.LocalFolder.Path, 
-                "Datasets",
-                "Custom",
-                MakeSafeFilename(_currentProject.Name)
-            );
-            Directory.CreateDirectory(projectFolder);
-
-            return IOPath.Combine(projectFolder, "custom_datasets.json");
+            return json;
         }
+
         private void LoadAllDatasetsFromFolders()
         {
             if (_currentProject == null) return;
@@ -315,11 +282,9 @@ namespace ArkBlocks.Pages
             {
                 var datasetName = IOPath.GetFileName(datasetDir);
 
-                // 중복 방지: 이미 DatasetItems에 있는 이름이면 추가하지 않음
                 if (DatasetItems.Any(d => d.Name == datasetName))
                     continue;
 
-                // 커스텀 데이터셋 추가
                 DatasetItems.Add(new DatasetItemModel
                 {
                     Name = datasetName,
@@ -327,19 +292,7 @@ namespace ArkBlocks.Pages
                 });
             }
         }
-        private async Task SaveCustomDatasetsAsync()
-        {
-            if (_currentpreprocessingModel == null || _currentProject == null) return;
 
-            var jsonPath = GetProjectDatasetJsonPath();
-            var options = new System.Text.Json.JsonSerializerOptions
-            {
-                WriteIndented = true
-            };
-
-            var json = System.Text.Json.JsonSerializer.Serialize(_currentpreprocessingModel.CustomDatasets ?? new List<DatasetInfo>(), options);
-            await File.WriteAllTextAsync(jsonPath, json);
-        }
         private async Task SaveProjectImageAsync()
         {
             if (_currentProject == null) return;
@@ -358,6 +311,7 @@ namespace ArkBlocks.Pages
 
             Console.WriteLine(_currentProject.ImagePath);
         }
+
         private async Task SaveCanvasImageAsync(UIElement element, string fullPath)
         {
             var renderBitmap = new RenderTargetBitmap();
@@ -387,6 +341,7 @@ namespace ArkBlocks.Pages
                 await encoder.FlushAsync();
             }
         }
+
         private void LoadProjectBasicInfo()
         {
             // Dataset
@@ -433,6 +388,12 @@ namespace ArkBlocks.Pages
             RecurrentItems.Add(new DatasetItemModel { Name = "SimpleRNN", Type = "SimpleRNN", Path = "" });
         }
 
+        private string MakeSafeFilename(string name)
+        {
+            foreach (var c in IOPath.GetInvalidFileNameChars())
+                name = name.Replace(c, '_');
+            return name.Trim();
+        }
         #endregion
 
         #region 추가
@@ -441,32 +402,30 @@ namespace ArkBlocks.Pages
             if (sender is not Button btn) return;
             var name = btn.Tag?.ToString() ?? "Node";
 
-            ICanvasNode node = null;
+            ICanvasNode node;
 
-            var categoryMap = new (IEnumerable<DatasetItemModel> Items, Func<string, ICanvasNode> Factory)[]
-            {
-        (RegressionItems, type => new RegressionNode(type)),
-        (ConvolutionItems, type => new ConvolutionNode(type)),
-        (NormalizationItems, type => new NormalizationNode(type)),
-        (PoolingItems, type => new PoolingNode(type)),
-        (RecurrentItems, type => new RecurrentNode(type)),
-        (TransformationItems, type => new TransformationNode(type))
-            };
+            var allItems = RegressionItems
+                .Concat(ConvolutionItems)
+                .Concat(NormalizationItems)
+                .Concat(PoolingItems)
+                .Concat(RecurrentItems)
+                .Concat(TransformationItems);
 
-            foreach (var (items, factory) in categoryMap)
+            var found = allItems.FirstOrDefault(i => i.Name == name);
+
+            if (found != null)
             {
-                var found = items.FirstOrDefault(i => i.Name == name);
-                if (found != null)
-                {
-                    node = factory(found.Type);
-                    break;
-                }
+                node = new NodeControl(found.Type) { Title = name };
+            }
+            else
+            {
+                node = new NodeControl("Dataset") { Title = name };
             }
 
-            if (node == null)
-                node = new DatasetNode { Title = name };
-            else
-                node.Title = name;
+            int maxId = Items.Count > 0
+                ? Items.Select(i => i.Element).OfType<ICanvasNode>().Max(n => n.Id)
+                : 0;
+            node.Id = maxId + 1;
 
             if (node is UIElement element)
             {
@@ -494,6 +453,7 @@ namespace ArkBlocks.Pages
         }
 
         #endregion
+
         #region 드래그
         private void Node_PointerPressed(object sender, PointerRoutedEventArgs e)
         {
@@ -562,7 +522,6 @@ namespace ArkBlocks.Pages
             MainCanvas.PointerMoved += MainCanvas_PointerMovedForLine;
             MainCanvas.PointerReleased += MainCanvas_PointerReleasedForLine;
         }
-
         private void MainCanvas_PointerMovedForLine(object sender, PointerRoutedEventArgs e)
         {
             if (!_isPortDragging || _previewPath == null || _startPortElement == null) return;
@@ -605,15 +564,13 @@ namespace ArkBlocks.Pages
 
             _hoveredPort = nearestPort;
         }
-
         private void ResetPortFill(Ellipse port)
         {
             if (port.Name.Contains("TopPort"))
-                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.HotPink);
+                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.LightBlue);
             else
-                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.DeepSkyBlue);
+                port.Fill = new SolidColorBrush(Microsoft.UI.Colors.LightGreen);
         }
-
         private void MainCanvas_PointerReleasedForLine(object sender, PointerRoutedEventArgs e)
         {
             if (_startPortElement != null)
@@ -635,7 +592,6 @@ namespace ArkBlocks.Pages
                         var portCenter = port.TransformToVisual(MainCanvas)
                                              .TransformPoint(new Point(port.Width / 2, port.Height / 2));
                         var dist = Math.Sqrt(Math.Pow(portCenter.X - pos.X, 2) + Math.Pow(portCenter.Y - pos.Y, 2));
-
                         double radius = port.Width / 2 + margin;
 
                         if (dist <= radius && dist < nearestDist)
@@ -664,7 +620,6 @@ namespace ArkBlocks.Pages
                     {
                         Stroke = new SolidColorBrush(Microsoft.UI.Colors.Black),
                         StrokeThickness = 2,
-                        StrokeDashArray = null
                     };
 
                     MainCanvas.Children.Add(path);
@@ -682,7 +637,15 @@ namespace ArkBlocks.Pages
 
                     _startPortItem.Connections.Add(conn);
                     endItem.Connections.Add(conn);
+
                     UpdateBezier(path, _startPortElement, _hoveredPort);
+
+                    if (_startPortItem.Element is ICanvasNode fromNode &&
+                        endItem.Element is ICanvasNode toNode)
+                    {
+                        if (!fromNode.NextNodeIds.Contains(toNode.Id))
+                            fromNode.NextNodeIds.Add(toNode.Id);
+                    }
                 }
             }
 
@@ -702,7 +665,6 @@ namespace ArkBlocks.Pages
 
             SaveCanvasToProject();
         }
-
         private void Port_PointerEntered(object sender, PointerRoutedEventArgs e)
         {
             if (sender is Ellipse port)
@@ -711,7 +673,6 @@ namespace ArkBlocks.Pages
                 port.Fill = new SolidColorBrush(Microsoft.UI.Colors.LightSkyBlue);
             }
         }
-
         private void Port_PointerExited(object sender, PointerRoutedEventArgs e)
         {
             if (!_isPortDragging && sender is Ellipse port)
@@ -721,7 +682,6 @@ namespace ArkBlocks.Pages
                 ResetPortFill(port);
             }
         }
-
         private async void Path_PointerPressed(object sender, PointerRoutedEventArgs e)
         {
             if (sender is Path path)
@@ -789,6 +749,7 @@ namespace ArkBlocks.Pages
 
             SendPathToBack(path);
         }
+
         private void UpdateBezierPreview(Path path, UIElement fromPort, Point mousePos)
         {
             var start = fromPort.TransformToVisual(MainCanvas)
@@ -832,6 +793,7 @@ namespace ArkBlocks.Pages
 
             SendPathToBack(path);
         }
+
         private void SendPathToBack(Path path)
         {
             if (MainCanvas.Children.Contains(path))
@@ -851,6 +813,7 @@ namespace ArkBlocks.Pages
 
             SaveCanvasToProject();
         }
+
         private void SortButton_Click(object sender, RoutedEventArgs e)
         {
             float top = 50;
@@ -863,6 +826,7 @@ namespace ArkBlocks.Pages
                     UpdateBezier(conn.Line, conn.FromPort, conn.ToPort);
             }
         }
+
         private async void AnimateMove(CanvasItem item, float newLeft, float newTop)
         {
             var visual = ElementCompositionPreview.GetElementVisual(item.Element);
@@ -882,6 +846,7 @@ namespace ArkBlocks.Pages
                     UpdateBezier(conn.Line, conn.FromPort, conn.ToPort);
             });
         }
+
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             var query = SearchBox.Text.ToLower();
@@ -891,6 +856,7 @@ namespace ArkBlocks.Pages
                     item.Visibility = tb.Text.ToLower().Contains(query) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
+
         private void InfoButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn)
@@ -900,198 +866,182 @@ namespace ArkBlocks.Pages
                 InfoText.Text = $"{btn.Tag} 데이터셋 설명";
             }
         }
+
+        private async void CodeConversionButton_Click(object sender, RoutedEventArgs e)
+        {
+            string json = SaveCanvasToProject();
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                var errorDialog = new ContentDialog
+                {
+                    Title = "오류",
+                    Content = "모델 데이터가 비어 있습니다. 캔버스를 확인해주세요.",
+                    CloseButtonText = "확인",
+                    XamlRoot = this.Content.XamlRoot
+                };
+                await errorDialog.ShowAsync();
+                return;
+            }
+            var codeDialog = new ContentDialog
+            {
+                Title = "코드 변환 기능은 현재 지원되지 않습니다.",
+                Content = "이 기능은 향후 업데이트에서 제공될 예정입니다.",
+                CloseButtonText = "확인",
+                XamlRoot = this.Content.XamlRoot
+            };
+            await codeDialog.ShowAsync();
+        }
+
+        private async void TrainButton_Click(object sender, RoutedEventArgs e)
+        {
+            string json = SaveCanvasToProject();
+
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                var errorDialog = new ContentDialog
+                {
+                    Title = "오류",
+                    Content = "모델 데이터가 비어 있습니다. 캔버스를 확인해주세요.",
+                    CloseButtonText = "확인",
+                    XamlRoot = this.Content.XamlRoot
+                };
+                await errorDialog.ShowAsync();
+                return;
+            }
+
+            // JSON 확인 다이얼로그
+            var jsonDialog = new ContentDialog
+            {
+                Title = "모델 JSON 확인",
+                Content = new ScrollViewer
+                {
+                    Content = new TextBlock
+                    {
+                        Text = json,
+                        TextWrapping = TextWrapping.Wrap,
+                        FontFamily = new FontFamily("Consolas"),
+                        FontSize = 13
+                    },
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    Height = 400,
+                    Width = 600
+                },
+                PrimaryButtonText = "이대로 학습 시작",
+                CloseButtonText = "취소",
+                XamlRoot = this.Content.XamlRoot
+            };
+
+            var confirmResult = await jsonDialog.ShowAsync();
+            if (confirmResult != ContentDialogResult.Primary)
+                return;
+
+            // 학습 진행 다이얼로그
+            var trainingDialog = new ContentDialog
+            {
+                Title = "학습 중...",
+                Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children =
+            {
+                new TextBlock { Text = "모델이 학습 중입니다. 잠시만 기다려주세요.", FontSize = 15 },
+                new ProgressRing { IsActive = true, Width = 40, Height = 40, HorizontalAlignment = HorizontalAlignment.Center }
+            }
+                },
+                CloseButtonText = "닫기",
+                XamlRoot = this.Content.XamlRoot
+            };
+
+            _ = Task.Run(async () =>
+            {
+                // 실제 학습 대신 딜레이로 시뮬레이션
+                await Task.Delay(2000);
+
+                // 예시용 학습 결과 (손실 / 정확도)
+                var epochs = Enumerable.Range(1, 10).ToArray();
+                var losses = new double[] { 0.9, 0.8, 0.68, 0.55, 0.43, 0.35, 0.29, 0.25, 0.22, 0.20 };
+                var accuracies = new double[] { 0.45, 0.56, 0.63, 0.70, 0.76, 0.81, 0.85, 0.88, 0.90, 0.92 };
+
+                await DispatcherQueue.EnqueueAsync(() =>
+                {
+                    var chart = new LiveChartsCore.SkiaSharpView.WinUI.CartesianChart
+                    {
+                        Series = new ISeries[]
+                        {
+                    new LineSeries<double>
+                    {
+                        Name = "손실 (Loss)",
+                        Values = losses,
+                        Stroke = new SolidColorPaint(SKColors.Red, 3),
+                        GeometrySize = 6,
+                        GeometryStroke = new SolidColorPaint(SKColors.Red),
+                        GeometryFill = new SolidColorPaint(SKColors.Red)
+                    },
+                    new LineSeries<double>
+                    {
+                        Name = "정확도 (Accuracy)",
+                        Values = accuracies,
+                        Stroke = new SolidColorPaint(SKColors.Blue, 3),
+                        GeometrySize = 6,
+                        GeometryStroke = new SolidColorPaint(SKColors.Blue),
+                        GeometryFill = new SolidColorPaint(SKColors.Blue)
+                    }
+                        },
+                        XAxes = new[]
+                        {
+                    new LiveChartsCore.SkiaSharpView.Axis
+                    {
+                        Name = "Epoch",
+                        Labels = epochs.Select(e => e.ToString()).ToArray(),
+                        NamePaint = new SolidColorPaint(SKColors.Black),
+                        LabelsPaint = new SolidColorPaint(SKColors.Gray)
+                    }
+                },
+                        YAxes = new[]
+                        {
+                    new LiveChartsCore.SkiaSharpView.Axis
+                    {
+                        Name = "값",
+                        NamePaint = new SolidColorPaint(SKColors.Black),
+                        LabelsPaint = new SolidColorPaint(SKColors.Gray)
+                    }
+                },
+                        LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom
+                    };
+
+                    trainingDialog.Title = "📈 학습 결과 그래프";
+                    trainingDialog.Content = new StackPanel
+                    {
+                        Spacing = 10,
+                        Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "✅ 학습이 완료되었습니다!",
+                        FontSize = 18,
+                        Foreground = new SolidColorBrush(Colors.Green),
+                        HorizontalAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Center
+                    },
+                    chart
+                }
+                    };
+                });
+            });
+
+            await trainingDialog.ShowAsync();
+        }
+
         private void CloseInfo_Click(object sender, RoutedEventArgs e) =>
             InfoCard.Visibility = Visibility.Collapsed;
+
+        private void OpenPreprocessingPage_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentProject != null && _currentUser != null)
+            {
+                Frame.Navigate(typeof(PreprocessingPage), (_currentProject, _currentUser));
+            }
+        }
         #endregion
 
-        #region 전처리
-        private async Task ShowMessageAsync(string title, string content)
-        {
-            var dlg = new ContentDialog
-            {
-                Title = title,
-                Content = content,
-                CloseButtonText = "확인",
-                XamlRoot = App.MainWindow.Content.XamlRoot
-            };
-            await dlg.ShowAsync();
-        }
-
-        private async Task<StorageFolder?> PickFolderAsync()
-        {
-            var folderPicker = new FolderPicker();
-            folderPicker.FileTypeFilter.Add("*");
-
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow);
-            WinRT.Interop.InitializeWithWindow.Initialize(folderPicker, hwnd);
-
-            return await folderPicker.PickSingleFolderAsync();
-        }
-
-        private async void AddImageClass_Click(object sender, RoutedEventArgs e)
-        {
-            string className = ClassNameBox.Text?.Trim() ?? "";
-            if (string.IsNullOrEmpty(className))
-            {
-                await ShowMessageAsync("경고", "클래스 이름을 입력하세요.");
-                return;
-            }
-
-            if (ImageClasses.Any(c => c.Name.Equals(className, StringComparison.OrdinalIgnoreCase)))
-            {
-                await ShowMessageAsync("중복됨", "이미 존재하는 클래스입니다.");
-                return;
-            }
-
-            ImageClasses.Add(new ImageClassModel { Name = className });
-            ImageClassList.ItemsSource = ImageClasses;
-            ClassNameBox.Text = "";
-        }
-
-        private async void UploadImages_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is not Button btn || btn.Tag is not string className) return;
-            var targetClass = ImageClasses.FirstOrDefault(c => c.Name == className);
-            if (targetClass == null) return;
-
-            try
-            {
-                var folder = await PickFolderAsync();
-                if (folder == null) return;
-
-                await LoadImagesFromFolder(folder, targetClass);
-            }
-            catch (Exception ex)
-            {
-                await ShowMessageAsync("오류", $"이미지 불러오기 실패: {ex.Message}");
-            }
-        }
-
-        private async Task LoadImagesFromFolder(StorageFolder folder, ImageClassModel targetClass)
-        {
-            var files = await folder.GetFilesAsync();
-            foreach (var file in files.Where(f => f.FileType is ".jpg" or ".jpeg" or ".png"))
-            {
-                var bitmap = new BitmapImage();
-                using var stream = await file.OpenAsync(FileAccessMode.Read);
-                await bitmap.SetSourceAsync(stream);
-                targetClass.Images.Add(bitmap);
-
-                targetClass.ImageFiles.Add(file);
-            }
-        }
-
-        private void DeleteClass_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is not Button btn || btn.Tag is not string className) return;
-            var target = ImageClasses.FirstOrDefault(c => c.Name == className);
-            if (target != null)
-                ImageClasses.Remove(target);
-        }
-
-        private async void SaveDataset_Click(object sender, RoutedEventArgs e)
-        {
-            string datasetName = DatasetNameTextBox.Text?.Trim() ?? "";
-            if (string.IsNullOrEmpty(datasetName))
-            {
-                await ShowMessageAsync("경고", "데이터셋 이름을 입력하세요.");
-                return;
-            }
-
-            if (ImageClasses.Count == 0)
-            {
-                await ShowMessageAsync("경고", "저장할 클래스가 없습니다.");
-                return;
-            }
-
-            try
-            {
-                var localFolder = ApplicationData.Current.LocalFolder.Path;
-                var projectFolder = IOPath.Combine(localFolder, "Datasets", "Custom", MakeSafeFilename(_currentProject?.Name ?? "DefaultProject"));
-                Directory.CreateDirectory(projectFolder);
-
-                var safeName = MakeSafeFilename(datasetName);
-                var datasetFolder = IOPath.Combine(projectFolder, safeName);
-                Directory.CreateDirectory(datasetFolder);
-
-                foreach (var cls in ImageClasses)
-                {
-                    var classFolderName = MakeSafeFilename(cls.Name);
-                    var classFolder = IOPath.Combine(datasetFolder, classFolderName);
-                    Directory.CreateDirectory(classFolder);
-
-                    int idx = 0;
-                    foreach (var storageFile in cls.ImageFiles)
-                    {
-                        idx++;
-                        var ext = storageFile.FileType;
-                        string destFileName = $"{classFolderName}_{idx:D4}{ext}";
-                        string destPath = IOPath.Combine(classFolder, destFileName);
-
-                        try
-                        {
-                            await storageFile.CopyAsync(await StorageFolder.GetFolderFromPathAsync(classFolder),
-                                destFileName, NameCollisionOption.ReplaceExisting);
-                        }
-                        catch
-                        {
-                            using var src = await storageFile.OpenReadAsync();
-                            using var stream = src.AsStreamForRead();
-                            using var fs = new FileStream(destPath, FileMode.Create, FileAccess.Write);
-                            await stream.CopyToAsync(fs);
-                        }
-                    }
-                }
-
-                if (_currentpreprocessingModel != null)
-                {
-                    _currentpreprocessingModel.CustomDatasets ??= new List<DatasetInfo>();
-
-                    if (!_currentpreprocessingModel.CustomDatasets.Any(ds => ds.DatasetName == datasetName))
-                    {
-                        _currentpreprocessingModel.CustomDatasets.Add(new DatasetInfo
-                        {
-                            DatasetName = datasetName,
-                            DatasetPath = datasetFolder
-                        });
-                    }
-
-                    await SaveCustomDatasetsAsync();
-                }
-
-                await ShowMessageAsync("성공", $"데이터셋 '{datasetName}' 저장 완료!\n{datasetFolder}");
-
-                AddDatasetToListView(datasetName, datasetFolder);
-
-                ImageClasses.Clear();
-                ImageClassList.ItemsSource = ImageClasses;
-                DatasetNameTextBox.Text = "";
-            }
-            catch (Exception ex)
-            {
-                await ShowMessageAsync("오류", $"저장 중 오류 발생: {ex.Message}");
-            }
-        }
-
-        private string MakeSafeFilename(string name)
-        {
-            foreach (var c in IOPath.GetInvalidFileNameChars())
-                name = name.Replace(c, '_');
-            return name.Trim();
-        }
-
-        private void AddDatasetToListView(string datasetName, string datasetPath)
-        {
-            if (DatasetItems.Any(d => d.Name == datasetName))
-                return;
-
-            DatasetItems.Add(new DatasetItemModel
-            {
-                Name = datasetName,
-                Path = datasetPath
-            });
-        }
-        #endregion
     }
 }
-

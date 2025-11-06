@@ -1,4 +1,4 @@
-﻿using ArkBlocks.Model;
+﻿using ArkBlock.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -7,7 +7,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
-namespace ArkBlocks.Pages
+namespace ArkBlock.Pages
 {
     public sealed partial class SharePage : Page
     {

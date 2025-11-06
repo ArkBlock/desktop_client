@@ -1,6 +1,6 @@
-﻿using ArkBlocks.Model;
-using ArkBlocks.View;
-using ArkBlocks.ViewModel;
+﻿using ArkBlock.Model;
+using ArkBlock.View;
+using ArkBlock.ViewModel;
 using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Lottie;
 using Microsoft.UI;
@@ -13,7 +13,7 @@ using Windows.Foundation;
 using Windows.Graphics;
 using Windows.Storage;
 
-namespace ArkBlocks
+namespace ArkBlock
 {
     public sealed partial class Login : Window
     {

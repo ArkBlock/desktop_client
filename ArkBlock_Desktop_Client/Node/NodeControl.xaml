@@ -1,0 +1,255 @@
+<UserControl
+    x:Class="ArkBlock.Controls.NodeControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border x:Name="NodeBorder"
+            Style="{StaticResource NodeBaseStyle}">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 상단 포트 -->
+            <Ellipse x:Name="TopPort"
+                     Grid.Row="0"
+                     Width="10"
+                     Height="10"
+                     Fill="#9CA3AF"
+                     Stroke="#6B7280"
+                     StrokeThickness="1.5"
+                     HorizontalAlignment="Center"
+                     Margin="0,0,0,6"/>
+
+            <!-- 헤더: 설정 버튼 + 노드 제목 -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 설정 버튼 (왼쪽) -->
+                <Button x:Name="SettingsButton"
+                        Grid.Column="0"
+                        Width="20"
+                        Height="20"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="SettingsButton_Click"
+                        VerticalAlignment="Center"
+                        Padding="0"
+                        Margin="0,0,8,0">
+                    <TextBlock Text="⚙"
+                               FontSize="11"
+                               Foreground="#6B7280"/>
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#F3F4F6"/>
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E5E7EB"/>
+                    </Button.Resources>
+                </Button>
+
+                <!-- 노드 타이틀 (중앙) -->
+                <TextBlock x:Name="NodeTitle"
+                           Grid.Column="1"
+                           Text="Node"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2937"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+
+            <!-- 옵션 패널 -->
+            <StackPanel x:Name="OptionsPanel"
+                        Grid.Row="2"
+                        Margin="0,8,0,0"
+                        Height="0"
+                        Opacity="0">
+                <StackPanel.RenderTransform>
+                    <ScaleTransform ScaleY="0"/>
+                </StackPanel.RenderTransform>
+
+                <!-- ==================== Convolution 패널 ==================== -->
+                <StackPanel x:Name="ConvPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="FiltersBox" Header="Filters" PlaceholderText="32"/>
+                    <TextBox x:Name="KernelBox" Header="Kernel Size" PlaceholderText="3"/>
+                    <TextBox x:Name="StridesBox" Header="Strides" PlaceholderText="1"/>
+                    <ComboBox x:Name="PaddingBox" Header="Padding" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="valid"/>
+                        <ComboBoxItem Content="same"/>
+                    </ComboBox>
+                    <ComboBox x:Name="ActivationBox" Header="Activation" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="relu"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="softmax"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== SeparableConv 패널 ==================== -->
+                <StackPanel x:Name="SeparableConvPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="SepFiltersBox" Header="Filters" PlaceholderText="32"/>
+                    <TextBox x:Name="SepKernelBox" Header="Kernel Size" PlaceholderText="3"/>
+                    <TextBox x:Name="SepStridesBox" Header="Strides" PlaceholderText="1"/>
+                    <ComboBox x:Name="SepPaddingBox" Header="Padding" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="valid"/>
+                        <ComboBoxItem Content="same"/>
+                    </ComboBox>
+                    <TextBox x:Name="DepthMultiplierBox" Header="Depth Multiplier" PlaceholderText="1"/>
+                    <ComboBox x:Name="SepActivationBox" Header="Activation" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="relu"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="softmax"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== Pooling 패널 ==================== -->
+                <StackPanel x:Name="PoolingPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="PoolSizeBox" Header="Pool Size" PlaceholderText="2"/>
+                    <TextBox x:Name="PoolStridesBox" Header="Strides" PlaceholderText="2"/>
+                    <ComboBox x:Name="PoolPaddingBox" Header="Padding" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="valid"/>
+                        <ComboBoxItem Content="same"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== LSTM 패널 ==================== -->
+                <StackPanel x:Name="LSTMPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="LSTMUnitsBox" Header="Units" PlaceholderText="128"/>
+                    <ComboBox x:Name="LSTMActivationBox" Header="Activation" SelectedIndex="1" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="relu"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                    </ComboBox>
+                    <ComboBox x:Name="RecurrentActivationBox" Header="Recurrent Activation" SelectedIndex="1" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="relu"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== SimpleRNN 패널 ==================== -->
+                <StackPanel x:Name="SimpleRNNPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="RNNUnitsBox" Header="Units" PlaceholderText="128"/>
+                    <ComboBox x:Name="RNNActivationBox" Header="Activation" SelectedIndex="1" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="relu"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                    </ComboBox>
+                    <CheckBox x:Name="UseBiasBox" Content="Use Bias" IsChecked="True"/>
+                </StackPanel>
+
+                <!-- ==================== Dropout 패널 ==================== -->
+                <StackPanel x:Name="DropoutPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="RateBox" Header="Rate" PlaceholderText="0.5"/>
+                    <TextBox x:Name="SeedBox" Header="Seed" PlaceholderText="None"/>
+                </StackPanel>
+
+                <!-- ==================== BatchNormalization 패널 ==================== -->
+                <StackPanel x:Name="BatchNormPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="AxisBox" Header="Axis" PlaceholderText="-1"/>
+                    <TextBox x:Name="MomentumBox" Header="Momentum" PlaceholderText="0.99"/>
+                    <TextBox x:Name="EpsilonBox" Header="Epsilon" PlaceholderText="0.001"/>
+                    <CheckBox x:Name="CenterBox" Content="Center" IsChecked="True"/>
+                    <CheckBox x:Name="ScaleBox" Content="Scale" IsChecked="True"/>
+                    <TextBox x:Name="BetaInitBox" Header="Beta Initializer" PlaceholderText="zeros"/>
+                    <TextBox x:Name="GammaInitBox" Header="Gamma Initializer" PlaceholderText="ones"/>
+                </StackPanel>
+
+                <!-- ==================== Dense 패널 ==================== -->
+                <StackPanel x:Name="DensePanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="UnitsBox" Header="Units" PlaceholderText="128"/>
+                    <ComboBox x:Name="DenseActivationBox" Header="Activation" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="relu"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="softmax"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== Activation 패널 ==================== -->
+                <StackPanel x:Name="ActivationPanel" Visibility="Collapsed" Spacing="8">
+                    <ComboBox x:Name="ActivationOnlyBox" Header="Activation" SelectedIndex="1" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="None"/>
+                        <ComboBoxItem Content="relu"/>
+                        <ComboBoxItem Content="sigmoid"/>
+                        <ComboBoxItem Content="tanh"/>
+                        <ComboBoxItem Content="softmax"/>
+                        <ComboBoxItem Content="elu"/>
+                        <ComboBoxItem Content="selu"/>
+                        <ComboBoxItem Content="softplus"/>
+                        <ComboBoxItem Content="softsign"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== Reshape 패널 ==================== -->
+                <StackPanel x:Name="ReshapePanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="TargetShapeBox" Header="Target Shape" PlaceholderText="(-1, 28, 28, 1)"/>
+                </StackPanel>
+
+                <!-- ==================== ZeroPadding 패널 ==================== -->
+                <StackPanel x:Name="ZeroPaddingPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="ZeroPaddingBox" Header="Padding" PlaceholderText="1 or (1,1)"/>
+                    <ComboBox x:Name="ZeroPaddingDataFormatBox" Header="Data Format" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="channels_last"/>
+                        <ComboBoxItem Content="channels_first"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== UpSampling1D 패널 ==================== -->
+                <StackPanel x:Name="UpSampling1DPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="UpSampling1DSizeBox" Header="Size" PlaceholderText="2"/>
+                </StackPanel>
+
+                <!-- ==================== UpSampling2D 패널 ==================== -->
+                <StackPanel x:Name="UpSampling2DPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="UpSampling2DSizeBox" Header="Size" PlaceholderText="(2, 2)"/>
+                    <ComboBox x:Name="UpSampling2DDataFormatBox" Header="Data Format" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="channels_last"/>
+                        <ComboBoxItem Content="channels_first"/>
+                    </ComboBox>
+                    <ComboBox x:Name="UpSampling2DInterpolationBox" Header="Interpolation" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="nearest"/>
+                        <ComboBoxItem Content="bilinear"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- ==================== UpSampling3D 패널 ==================== -->
+                <StackPanel x:Name="UpSampling3DPanel" Visibility="Collapsed" Spacing="8">
+                    <TextBox x:Name="UpSampling3DSizeBox" Header="Size" PlaceholderText="(2, 2, 2)"/>
+                    <ComboBox x:Name="UpSampling3DDataFormatBox" Header="Data Format" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="channels_last"/>
+                        <ComboBoxItem Content="channels_first"/>
+                    </ComboBox>
+                </StackPanel>
+
+            </StackPanel>
+
+            <!-- 하단 포트 -->
+            <Ellipse x:Name="BottomPort"
+                     Grid.Row="3"
+                     Width="10"
+                     Height="10"
+                     Fill="#9CA3AF"
+                     Stroke="#6B7280"
+                     StrokeThickness="1.5"
+                     HorizontalAlignment="Center"
+                     Margin="0,6,0,0"/>
+        </Grid>
+    </Border>
+</UserControl>

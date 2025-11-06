@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ArkBlocks.View
+namespace ArkBlock.View
 {
     public class MenuEntry
     {

@@ -1,5 +1,5 @@
-﻿using ArkBlocks.Model;
-using ArkBlocks.Pages;
+﻿using ArkBlock.Model;
+using ArkBlock.Pages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml.Controls;
@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
 
-namespace ArkBlocks.ViewModel
+namespace ArkBlock.ViewModel
 {
     public partial class ViewModels : ObservableObject
     {

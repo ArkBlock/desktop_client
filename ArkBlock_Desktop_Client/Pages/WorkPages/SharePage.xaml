@@ -1,8 +1,8 @@
 <Page
-    x:Class="ArkBlocks.Pages.SharePage"
+    x:Class="ArkBlock.Pages.SharePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:model="using:ArkBlocks.Model"
+    xmlns:model="using:ArkBlock.Model"
     Background="#F5F5F7">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">

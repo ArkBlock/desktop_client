@@ -10,54 +10,16 @@
     <None Update="App.xaml">
       <SubType>Designer</SubType>
     </None>
+    <Page Update="Styles\NodeStyle.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Node\NodeControl.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <None Update="Package.appxmanifest">
       <SubType>Designer</SubType>
     </None>
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Node\ConvolutionNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Node\DatasetNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Node\NormalizationNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Node\PoolingNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Node\RecurrentNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Node\RegressionNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Node\TransformationNode.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Pages\DatasetPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Pages\ProjectPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Pages\SettingsPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Pages\SharePage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="View\Login.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="View\MainWindow.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="View\Project.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="View\SingUp.xaml">
+    <Page Update="Pages\WorkPages\PreprocessingPage.xaml">
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>

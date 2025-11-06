@@ -1,5 +1,5 @@
-using ArkBlocks.Model;
-using ArkBlocks.ViewModel;
+using ArkBlock.Model;
+using ArkBlock.ViewModel;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -21,7 +21,7 @@ using Windows.Graphics;
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
 
-namespace ArkBlocks.View
+namespace ArkBlock.View
 {
     public sealed partial class SingUp : Window
     {

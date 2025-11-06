@@ -1,15 +1,16 @@
 <Application
-    x:Class="ArkBlocks.App"
+    x:Class="ArkBlock.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:ArkBlocks"
-    xmlns:conv="using:ArkBlocks.Converters"
+    xmlns:local="using:ArkBlock"
+    xmlns:conv="using:ArkBlock.Converters"
     xmlns:animations="using:CommunityToolkit.WinUI.Animations">
 
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="/Styles/NodeStyle.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- 카드 그림자 -->
@@ -92,6 +93,8 @@
             <!-- 전역 Converter 등록 -->
             <conv:BoolToErrorConverter x:Key="BoolToErrorConverter"/>
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            
+            
         </ResourceDictionary>
     </Application.Resources>
 </Application>
