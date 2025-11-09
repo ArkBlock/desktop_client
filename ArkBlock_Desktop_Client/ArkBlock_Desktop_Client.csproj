@@ -12,16 +12,6 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Remove="AI\**" />
-    <EmbeddedResource Remove="AI\**" />
-    <None Remove="AI\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Remove="Node\NodeControl.xaml" />
-    <None Remove="Pages\WorkPages\PreprocessingPage.xaml" />
-    <None Remove="Style\NodeStyle.xaml" />
-  </ItemGroup>
 
   <ItemGroup>
     <Content Include="Assets\SplashScreen.scale-200.png" />
