@@ -1,5 +1,6 @@
-﻿using ArkBlock.Data;
+﻿using ArkBlock.CodeExecute;
 using ArkBlock.Controls;
+using ArkBlock.Data;
 using ArkBlock.Model;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Shapes;
@@ -8,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 namespace ArkBlock.Control
 {
@@ -15,7 +17,6 @@ namespace ArkBlock.Control
     {
         public static class ModelExporter
         {
-            // ✅ 레이어 타입 목록 (Dataset이 아닌 것들)
             private static readonly HashSet<string> LayerTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "Dense", "Activation",
@@ -38,7 +39,7 @@ namespace ArkBlock.Control
             {
                 var nodes = items.Select(i => i.Element).OfType<ICanvasNode>().ToList();
 
-                // Node Id 초기화
+
                 int nextId = 1;
                 foreach (var node in nodes)
                 {
@@ -46,7 +47,6 @@ namespace ArkBlock.Control
                         node.Id = nextId++;
                 }
 
-                // NextNodeIds 설정
                 foreach (var item in items)
                 {
                     if (item.Element is ICanvasNode node)
@@ -60,7 +60,6 @@ namespace ArkBlock.Control
                     }
                 }
 
-                // PrevNodeIds 맵 생성
                 var prevMap = new Dictionary<int, List<int>>();
                 foreach (var node in nodes)
                 {
@@ -97,7 +96,6 @@ namespace ArkBlock.Control
                     }
                     else
                     {
-                        // LayerConfig 생성
                         if (!Enum.TryParse<LayerType>(node.Title, true, out var layerType))
                             layerType = LayerType.Dense;
 
@@ -111,8 +109,6 @@ namespace ArkBlock.Control
                         });
                     }
                 }
-
-                // JSON 직렬화 옵션: CamelCase + enum도 소문자로 직렬화
                 var optionsJson = new JsonSerializerOptions
                 {
                     WriteIndented = true,
@@ -186,6 +182,49 @@ namespace ArkBlock.Control
             private static bool IsNear((double X, double Y) a, (double X, double Y) b, double tolerance)
             {
                 return (Math.Abs(a.X - b.X) < tolerance && Math.Abs(a.Y - b.Y) < tolerance);
+            }
+        }
+
+        public static async Task<string> RunTrainingAsync(
+            string projectJson,
+            string frameworkType = "keras",
+            string pythonExePath = "python",
+            Action<TrainingProgress> onProgress = null,
+            Action<string> onError = null,
+            Action onComplete = null)
+        {
+            try
+            {
+                var aiLearning = new AiLearning(pythonExePath);
+
+                string result = await aiLearning.RunTrainingAsync(
+                    projectJson,
+                    frameworkType,
+                    onProgress,
+                    onError,
+                    onComplete
+                );
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = $"학습 실행 실패: {ex.Message}";
+                onError?.Invoke(errorMsg);
+                return errorMsg;
+            }
+        }
+
+        public static string GenerateCodePreview(string projectJson, string frameworkType = "keras")
+        {
+            try
+            {
+                var aiLearning = new AiLearning("python");
+                return aiLearning.GetGeneratedCode(projectJson, frameworkType);
+            }
+            catch (Exception ex)
+            {
+                return $"// 코드 생성 실패: {ex.Message}";
             }
         }
     }
