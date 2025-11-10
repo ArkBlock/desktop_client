@@ -1,8 +1,8 @@
-using ArkBlocks.Model;
+using ArkBlock.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace ArkBlocks.View
+namespace ArkBlock.View
 {
     public sealed partial class Project : Window
     {

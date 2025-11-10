@@ -1,5 +1,5 @@
 <UserControl
-    x:Class="ArkBlocks.Controls.NodeControl"
+    x:Class="ArkBlock.Controls.NodeControl"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -7,50 +7,69 @@
     mc:Ignorable="d">
 
     <Border x:Name="NodeBorder"
-            Background="{ThemeResource SystemControlAcrylicWindowBrush}"
-            BorderBrush="Gray"
-            BorderThickness="2"
-            CornerRadius="8"
-            Padding="12"
-            MinWidth="200">
+            Style="{StaticResource NodeBaseStyle}">
 
-        <StackPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
             <!-- 상단 포트 -->
             <Ellipse x:Name="TopPort"
-                     Width="12"
-                     Height="12"
-                     Fill="LightBlue"
-                     Stroke="Blue"
-                     StrokeThickness="2"
+                     Grid.Row="0"
+                     Width="10"
+                     Height="10"
+                     Fill="#9CA3AF"
+                     Stroke="#6B7280"
+                     StrokeThickness="1.5"
                      HorizontalAlignment="Center"
-                     Margin="0,0,0,8"/>
+                     Margin="0,0,0,6"/>
 
-            <!-- 헤더 영역 -->
-            <Grid>
+            <!-- 헤더: 설정 버튼 + 노드 제목 -->
+            <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="NodeTitle"
-                           Grid.Column="0"
-                           Text="Node"
-                           FontSize="16"
-                           FontWeight="Bold"
-                           VerticalAlignment="Center"/>
-
+                <!-- 설정 버튼 (왼쪽) -->
                 <Button x:Name="SettingsButton"
-                        Grid.Column="1"
-                        Content="⚙"
-                        FontSize="16"
+                        Grid.Column="0"
+                        Width="20"
+                        Height="20"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="SettingsButton_Click"
-                        Padding="4"/>
+                        VerticalAlignment="Center"
+                        Padding="0"
+                        Margin="0,0,8,0">
+                    <TextBlock Text="⚙"
+                               FontSize="11"
+                               Foreground="#6B7280"/>
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#F3F4F6"/>
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E5E7EB"/>
+                    </Button.Resources>
+                </Button>
+
+                <!-- 노드 타이틀 (중앙) -->
+                <TextBlock x:Name="NodeTitle"
+                           Grid.Column="1"
+                           Text="Node"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2937"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
             </Grid>
 
             <!-- 옵션 패널 -->
             <StackPanel x:Name="OptionsPanel"
+                        Grid.Row="2"
                         Margin="0,8,0,0"
                         Height="0"
                         Opacity="0">
@@ -223,13 +242,14 @@
 
             <!-- 하단 포트 -->
             <Ellipse x:Name="BottomPort"
-                     Width="12"
-                     Height="12"
-                     Fill="LightGreen"
-                     Stroke="Green"
-                     StrokeThickness="2"
+                     Grid.Row="3"
+                     Width="10"
+                     Height="10"
+                     Fill="#9CA3AF"
+                     Stroke="#6B7280"
+                     StrokeThickness="1.5"
                      HorizontalAlignment="Center"
-                     Margin="0,8,0,0"/>
-        </StackPanel>
+                     Margin="0,6,0,0"/>
+        </Grid>
     </Border>
 </UserControl>

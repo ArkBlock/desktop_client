@@ -1,6 +1,6 @@
 ﻿using ArkBlock.Data;
-using ArkBlocks.Controls;
-using ArkBlocks.Model;
+using ArkBlock.Controls;
+using ArkBlock.Model;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Shapes;
 using System;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ArkBlocks.Control
+namespace ArkBlock.Control
 {
     public class Control
     {

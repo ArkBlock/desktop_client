@@ -1,4 +1,4 @@
-﻿using ArkBlocks.Model;
+﻿using ArkBlock.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Windows.ApplicationModel.DataTransfer;
 using IOPath = System.IO.Path;
 
-namespace ArkBlocks.Pages
+namespace ArkBlock.Pages
 {
     public sealed partial class ProjectPage : Page
     {

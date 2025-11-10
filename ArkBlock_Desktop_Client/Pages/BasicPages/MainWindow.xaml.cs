@@ -1,4 +1,4 @@
-﻿using ArkBlocks.Model;
+﻿using ArkBlock.Model;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
@@ -9,7 +9,7 @@ using Windows.Graphics;
 using Windows.System;
 using WinRT;
 
-namespace ArkBlocks.View
+namespace ArkBlock.View
 {
     public sealed partial class MainWindow : Window
     {

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 🌟 기본 노드 스타일 - Clean Diagram Style -->
+    <Style x:Key="NodeBaseStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="MinWidth" Value="160"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#E5E7EB"/>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <ThemeShadow/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 🟩 Dense Node - Clean Green -->
+    <Style x:Key="DenseNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#10B981"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- 🟦 Convolution Node - Clean Blue -->
+    <Style x:Key="ConvNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#3B82F6"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- 🟪 LSTM Node - Clean Purple -->
+    <Style x:Key="LSTMNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#8B5CF6"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- 🟨 Pooling Node - Clean Orange -->
+    <Style x:Key="PoolingNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#F59E0B"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- 🟥 Dropout Node - Clean Red -->
+    <Style x:Key="DropoutNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#EF4444"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- 🩵 BatchNormalization Node - Clean Cyan -->
+    <Style x:Key="BatchNormNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#06B6D4"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- 🟫 Flatten / Reshape Node - Clean Gray -->
+    <Style x:Key="TransformNodeStyle" TargetType="Border" BasedOn="{StaticResource NodeBaseStyle}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#6B7280"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+</ResourceDictionary>

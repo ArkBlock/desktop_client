@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Shapes;
 using System;
 using System.Collections.Generic;
 
-namespace ArkBlocks.Controls
+namespace ArkBlock.Controls
 {
     public sealed partial class NodeControl : UserControl, ICanvasNode
     {
@@ -37,6 +37,30 @@ namespace ArkBlocks.Controls
             _nodeType = nodeType;
             Title = nodeType;
             InitializeByNodeType(nodeType);
+            SetNodeType(nodeType);
+        }
+
+        public void SetNodeType(string nodeType)
+        {
+            var styleKey = nodeType switch
+            {
+                "Dense" => "DenseNodeStyle",
+                "Conv2D" or "Conv1D" or "Conv3D" or "SeparableConv1D" or "SeparableConv2D" => "ConvNodeStyle",
+                "LSTM" or "SimpleRNN" or "GRU" => "LSTMNodeStyle",
+                "MaxPooling1D" or "MaxPooling2D" or "MaxPooling3D" or
+                "AveragePooling1D" or "AveragePooling2D" or "AveragePooling3D" or
+                "GlobalMaxPooling2D" or "GlobalAveragePooling2D" => "PoolingNodeStyle",
+                "Dropout" => "DropoutNodeStyle",
+                "BatchNormalization" => "BatchNormNodeStyle",
+                "Flatten" or "Reshape" or "ZeroPadding1D" or "ZeroPadding2D" or "ZeroPadding3D" or
+                "UpSampling1D" or "UpSampling2D" or "UpSampling3D" => "TransformNodeStyle",
+                _ => "NodeBaseStyle"
+            };
+
+            if (Application.Current.Resources.TryGetValue(styleKey, out var style) && style is Style s)
+            {
+                NodeBorder.Style = s;
+            }
         }
 
         private void SetupNodeBorderEffects()

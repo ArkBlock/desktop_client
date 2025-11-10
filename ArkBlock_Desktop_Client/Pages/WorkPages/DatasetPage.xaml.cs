@@ -1,6 +1,10 @@
-﻿using ArkBlocks.Controls;
-using ArkBlocks.Model;
+﻿using ArkBlock.Controls;
+using ArkBlock.Model;
 using CommunityToolkit.WinUI;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -9,6 +13,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -25,7 +30,7 @@ using Windows.Storage.Streams;
 using IOPath = System.IO.Path;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
 
-namespace ArkBlocks.Pages
+namespace ArkBlock.Pages
 {
     public sealed partial class DatasetPage : Page
     {
@@ -913,6 +918,7 @@ namespace ArkBlocks.Pages
                 return;
             }
 
+            // JSON 확인 다이얼로그
             var jsonDialog = new ContentDialog
             {
                 Title = "모델 JSON 확인",
@@ -922,7 +928,7 @@ namespace ArkBlocks.Pages
                     {
                         Text = json,
                         TextWrapping = TextWrapping.Wrap,
-                        FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"),
+                        FontFamily = new FontFamily("Consolas"),
                         FontSize = 13
                     },
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -935,10 +941,10 @@ namespace ArkBlocks.Pages
             };
 
             var confirmResult = await jsonDialog.ShowAsync();
-
             if (confirmResult != ContentDialogResult.Primary)
                 return;
 
+            // 학습 진행 다이얼로그
             var trainingDialog = new ContentDialog
             {
                 Title = "학습 중...",
@@ -954,22 +960,6 @@ namespace ArkBlocks.Pages
                 CloseButtonText = "닫기",
                 XamlRoot = this.Content.XamlRoot
             };
-
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(2000);
-
-                await DispatcherQueue.EnqueueAsync(() =>
-                {
-                    trainingDialog.Content = new TextBlock
-                    {
-                        Text = "✅ 학습이 완료되었습니다!",
-                        FontSize = 18,
-                        Foreground = new SolidColorBrush(Microsoft.UI.Colors.Green)
-                    };
-                });
-            });
-
             await trainingDialog.ShowAsync();
         }
 

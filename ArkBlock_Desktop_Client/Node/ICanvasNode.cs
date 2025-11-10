@@ -2,7 +2,7 @@
 using Microsoft.UI.Xaml.Shapes;
 using System.Collections.Generic;
 
-namespace ArkBlocks.Controls
+namespace ArkBlock.Controls
 {
     public interface ICanvasNode
     {

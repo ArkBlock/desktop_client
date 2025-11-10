@@ -15,7 +15,7 @@ using Windows.Foundation;
 using Windows.Media.AppBroadcasting;
 using Windows.Storage;
 
-namespace ArkBlocks.Model
+namespace ArkBlock.Model
 {
     #region 회원 정보 모델
     //회원 정보 모델

@@ -10,7 +10,7 @@
     <None Update="App.xaml">
       <SubType>Designer</SubType>
     </None>
-    <Page Update="Style\NodeStyle.xaml">
+    <Page Update="Styles\NodeStyle.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Node\NodeControl.xaml">

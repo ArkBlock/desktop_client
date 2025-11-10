@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
-namespace ArkBlocks.Converters
+namespace ArkBlock.Converters
 {
     public class BoolToErrorConverter : IValueConverter
     {

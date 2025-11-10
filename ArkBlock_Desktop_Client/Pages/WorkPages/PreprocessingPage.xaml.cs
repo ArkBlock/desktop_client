@@ -1,4 +1,4 @@
-using ArkBlocks.Model;
+using ArkBlock.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -11,7 +11,7 @@ using Windows.Storage;
 using Windows.Storage.Pickers;
 using IOPath = System.IO.Path;
 
-namespace ArkBlocks.Pages
+namespace ArkBlock.Pages
 {
     public sealed partial class PreprocessingPage : Page
     {
