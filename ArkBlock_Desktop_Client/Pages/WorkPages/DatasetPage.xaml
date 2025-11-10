@@ -40,10 +40,11 @@
                               ItemsSource="{x:Bind DatasetItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{x:Bind Name}" FontSize="18" Grid.Column="0"
@@ -53,10 +54,6 @@
                                     <Button Tag="{x:Bind Name}" Grid.Column="1" Content="?" Click="InfoButton_Click"
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
                                 </Grid>
                             </DataTemplate>
@@ -73,7 +70,9 @@
                               ItemsSource="{x:Bind RegressionItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -86,10 +85,6 @@
                                     <Button Tag="{x:Bind Name}" Grid.Column="1" Content="?" Click="InfoButton_Click"
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
                                 </Grid>
                             </DataTemplate>
@@ -106,7 +101,9 @@
                               ItemsSource="{x:Bind ConvolutionItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -119,10 +116,6 @@
                                     <Button Tag="{x:Bind Name}" Grid.Column="1" Content="?" Click="InfoButton_Click"
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
                                 </Grid>
                             </DataTemplate>
@@ -139,7 +132,9 @@
                               ItemsSource="{x:Bind PoolingItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -152,10 +147,6 @@
                                     <Button Tag="{x:Bind Name}" Grid.Column="1" Content="?" Click="InfoButton_Click"
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
                                 </Grid>
                             </DataTemplate>
@@ -172,7 +163,9 @@
                               ItemsSource="{x:Bind NormalizationItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -185,10 +178,6 @@
                                     <Button Tag="{x:Bind Name}" Grid.Column="1" Content="?" Click="InfoButton_Click"
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
                                 </Grid>
                             </DataTemplate>
@@ -205,7 +194,9 @@
                               ItemsSource="{x:Bind TransformationItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -219,10 +210,7 @@
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
+
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
@@ -238,7 +226,9 @@
                               ItemsSource="{x:Bind RecurrentItems, Mode=OneWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="model:DatasetItemModel">
-                                <Grid Margin="0,4,0,4" VerticalAlignment="Center">
+                                <Grid Margin="0,4,0,4" VerticalAlignment="Center"
+                                      CanDrag="True"
+                                      DragStarting="Item_DragStarting">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -251,10 +241,6 @@
                                     <Button Tag="{x:Bind Name}" Grid.Column="1" Content="?" Click="InfoButton_Click"
                                             Width="32" Height="32" Margin="8,0"
                                             Background="#E0E7FF" Foreground="#3730A3"
-                                            BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
-                                    <Button Tag="{x:Bind Name}" Grid.Column="2" Content="+" Click="AddCanvasItem_Click"
-                                            Width="32" Height="32" Margin="8,0,0,0"
-                                            Background="#A7F3D0" Foreground="#065F46"
                                             BorderThickness="0" FontWeight="Bold" CornerRadius="16"/>
                                 </Grid>
                             </DataTemplate>
@@ -276,7 +262,12 @@
         <Border Grid.Column="1" Margin="0,18,18,18" Background="White" CornerRadius="12" BorderBrush="#D1D5DB" BorderThickness="1">
             <Grid>
                 <!-- 메인 캔버스 -->
-                <Canvas x:Name="MainCanvas" Background="#FAFAFA"/>
+                <Canvas x:Name="MainCanvas" 
+                        Background="#FAFAFA"
+                        AllowDrop="True"
+                        DragOver="Canvas_DragOver"
+                        DragLeave="Canvas_DragLeave"
+                        Drop="Canvas_Drop"/>
                 <!-- 상단 툴바 버튼 -->
                 <StackPanel Orientation="Horizontal" Spacing="12"
                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,50,0,0">

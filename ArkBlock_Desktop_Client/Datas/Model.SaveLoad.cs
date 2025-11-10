@@ -1,142 +1,13 @@
-﻿using Microsoft.Graphics.Canvas.Geometry;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Shapes;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Numerics;
+using System.Linq;
+using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using Windows.Data.Xml.Dom;
-using Windows.Foundation;
-using Windows.Media.AppBroadcasting;
 using Windows.Storage;
 
 namespace ArkBlock.Model
 {
-    #region 회원 정보 모델
-    //회원 정보 모델
-    public class Models
-    {
-        public required string Name { get; set; }
-        public required string Password { get; set; }
-        public required string Email { get; set; }
-        public required string ID { get; set; }
-    }
-    #endregion
-    #region 캔버스 정보 모델
-    public class CanvasItem
-    {
-        public double Width { get; set; }
-        public double Height { get; set; }
-        public double Left { get; set; }
-        public double Top { get; set; }
-        public string Text { get; set; } = "";
-        public UIElement Element { get; set; } = null!;
-        public ObservableCollection<Connection> Connections { get; set; } = new();
-    }
-    public class Connection
-    {
-        public CanvasItem From { get; set; } = null!;
-        public CanvasItem To { get; set; } = null!;
-        public Ellipse FromPort { get; set; } = null!;
-        public Ellipse ToPort { get; set; } = null!;
-        public Path Line { get; set; } = null!;
-    }
-    public class DatasetItemModels
-    {
-        public string ItemName { get; set; }
-
-        public DatasetItemModels(string name)
-        {
-            ItemName = name;
-        }
-    }
-    public class DatasetItemModel
-    {
-        public string Name { get; set; } = string.Empty;
-        public string Path { get; set; } = string.Empty;
-        public string Type { get; set; } = string.Empty;
-    }
-    #endregion
-    #region 회원 관련 저장 및 로드
-    public static class User
-    {
-        private const string FileName = "users.json";
-        private static async Task<StorageFile> GetUserFileAsync()
-        {
-            var localFolder = ApplicationData.Current.LocalFolder;
-            return await localFolder.CreateFileAsync(FileName, CreationCollisionOption.OpenIfExists);
-        }
-        public static async Task AddUserAsync(Models user)
-        {
-            var users = await LoadUsersAsync();
-            users.Add(user);
-
-            string json = JsonSerializer.Serialize(users);
-
-            var file = await GetUserFileAsync();
-            await FileIO.WriteTextAsync(file, json);
-        }
-        public static async Task<List<Models>> LoadUsersAsync()
-        {
-            try
-            {
-                var file = await GetUserFileAsync();
-                string json = await FileIO.ReadTextAsync(file);
-                return JsonSerializer.Deserialize<List<Models>>(json) ?? new List<Models>();
-            }
-            catch
-            {
-                return new List<Models>();
-            }
-        }
-        public static async Task<bool> AuthenticateUserAsync(string id, string password)
-        {
-            var users = await LoadUsersAsync();
-            var user = users.Find(u => u.ID == id && u.Password == password);
-
-            return user != null;
-        }
-    }
-    #endregion
-    #region 캔버스 저장 및 로드
-    public static class CanvasStorage
-    {
-        private const string FileName = "canvas.json";
-
-        private static async Task<StorageFile> GetCanvasFileAsync()
-        {
-            var localFolder = ApplicationData.Current.LocalFolder;
-            return await localFolder.CreateFileAsync(FileName, CreationCollisionOption.OpenIfExists);
-        }
-
-        public static async Task SaveCanvasAsync(List<CanvasItem> items)
-        {
-            string json = JsonSerializer.Serialize(items);
-
-            var file = await GetCanvasFileAsync();
-            await FileIO.WriteTextAsync(file, json);
-        }
-
-        public static async Task<List<CanvasItem>> LoadCanvasAsync()
-        {
-            try
-            {
-                var file = await GetCanvasFileAsync();
-                string json = await FileIO.ReadTextAsync(file);
-                return JsonSerializer.Deserialize<List<CanvasItem>>(json) ?? new List<CanvasItem>();
-            }
-            catch
-            {
-                return new List<CanvasItem>();
-            }
-        }
-    }
-    #endregion
     #region 프로젝트 저장 및 로드
     public class CanvasItemData
     {
@@ -289,26 +160,4 @@ namespace ArkBlock.Model
         #endregion
     }
     #endregion
-    #region 전처리 모델
-
-    public class ImageClassModel
-    {
-        public string Name { get; set; } = "";
-        public ObservableCollection<BitmapImage> Images { get; set; } = new();
-        public ObservableCollection<StorageFile> ImageFiles { get; } = new();
-    }
-    public class preprocessingModel
-    {
-        public List<CanvasItemData> CanvasItems { get; set; } = new();
-        public List<DatasetInfo> CustomDatasets { get; set; } = new();
-    }
-    public class DatasetInfo
-    {
-        public string DatasetName { get; set; } = "";
-        public string DatasetPath { get; set; } = "";
-    }
-    #endregion
 }
-
-
-

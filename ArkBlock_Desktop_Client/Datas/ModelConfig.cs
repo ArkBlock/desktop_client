@@ -47,7 +47,7 @@ namespace ArkBlock.Data
 
     public class CompileConfig
     {
-        public OptimizerConfig optimizer { get; set; }
+        public OptimizerConfig optimizer { get; set; } = new OptimizerConfig();
         public LossType loss { get; set; } = LossType.CategoricalCrossentropy;
         public List<MetricType> metrics { get; set; }  = new() { MetricType.Accuracy };
 }

@@ -13,8 +13,6 @@ namespace ArkBlock.Pages
     public sealed partial class ProjectPage : Page
     {
         private Models _currentUser;
-
-        // UI에 바인딩될 프로젝트 리스트
         public ObservableCollection<ProjectModel> Projects { get; set; } = new ObservableCollection<ProjectModel>();
 
         public ProjectPage()
@@ -46,7 +44,6 @@ namespace ArkBlock.Pages
             }
         }
 
-        // 프로젝트 불러오기
         private async Task LoadProjectsAsync()
         {
             Projects.Clear();
@@ -55,8 +52,6 @@ namespace ArkBlock.Pages
             foreach (var p in list)
                 Projects.Add(p);
         }
-
-        // 새 프로젝트 만들기
         private async void CreateProject_Click(object sender, RoutedEventArgs e)
         {
             if (_currentUser == null) return;
@@ -104,7 +99,6 @@ namespace ArkBlock.Pages
             }
         }
 
-        // 프로젝트 열기
         private void OpenProject_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.DataContext is ProjectModel project)
@@ -113,7 +107,6 @@ namespace ArkBlock.Pages
             }
         }
 
-        // 예외 및 메시지 표시용
         private async Task ShowErrorAsync(string title, Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"{title}: {ex.Message}\n{ex.StackTrace}");
@@ -172,14 +165,6 @@ namespace ArkBlock.Pages
                     await dlg.ShowAsync();
                 }
             }
-        }
-
-        // 파일 이름 안전하게 변환
-        private string MakeSafeFilename(string name)
-        {
-            foreach (var c in IOPath.GetInvalidFileNameChars())
-                name = name.Replace(c, '_');
-            return name.Trim();
         }
     }
 }
