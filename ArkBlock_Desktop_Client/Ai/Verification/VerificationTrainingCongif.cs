@@ -1,5 +1,5 @@
 ﻿//학습 설정 파라미터 검증, 필수 파라미터 존재 여부
-using ArkBlock.Data;
+using ArkBlock.Datas;
 using System;
 using System.Collections.Generic;
 using System.Linq;

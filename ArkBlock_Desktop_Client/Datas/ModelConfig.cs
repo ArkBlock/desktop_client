@@ -1,4 +1,4 @@
-﻿using ArkBlock.Data;
+﻿using ArkBlock.Datas;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace ArkBlock.Data
+namespace ArkBlock.Datas
 {
     #region [ArkBlock Json Data Object]
     public class ProjectConfig

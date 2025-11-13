@@ -1,5 +1,5 @@
 ﻿//epochs,batch_size,validation split + Socket Callback 추가
-using ArkBlock.Data;
+using ArkBlock.Datas;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,7 +1,7 @@
 ﻿using Microsoft.ML.OnnxRuntime;
 using System.Collections.Generic;
 
-namespace ArkBlock.Data
+namespace ArkBlock.Datas
 {
     public class GeneratedCodeResponse
     {

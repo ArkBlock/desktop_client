@@ -1,5 +1,5 @@
 ﻿//레이어 구조와 연결 관계 검증 -> 입출력 크기 일치,  입력 shape 검증
-using ArkBlock.Data;
+using ArkBlock.Datas;
 using System;
 using System.Collections.Generic;
 using System.Linq;

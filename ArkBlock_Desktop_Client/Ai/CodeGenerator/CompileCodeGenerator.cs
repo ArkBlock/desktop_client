@@ -1,5 +1,5 @@
 ﻿//모델 컴파일 코드 생성 -> optiimizer,loss,metrics 설정
-using ArkBlock.Data;
+using ArkBlock.Datas;
 using System;
 using System.Collections.Generic;
 using System.Linq;
