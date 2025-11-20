@@ -22,8 +22,6 @@ namespace ArkBlock.Model
     public class Models
     {
         public required string Name { get; set; }
-        public required string Password { get; set; }
-        public required string Email { get; set; }
         public required string ID { get; set; }
     }
     #endregion
@@ -59,13 +57,7 @@ namespace ArkBlock.Model
                 return new List<Models>();
             }
         }
-        public static async Task<bool> AuthenticateUserAsync(string id, string password)
-        {
-            var users = await LoadUsersAsync();
-            var user = users.Find(u => u.ID == id && u.Password == password);
-
-            return user != null;
-        }
+ 
     }
     #endregion
 }

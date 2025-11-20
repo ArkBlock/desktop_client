@@ -80,9 +80,6 @@
     <Page Update="Pages\BasicPages\Project.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="Pages\BasicPages\SingUp.xaml">
-      <SubType>Designer</SubType>
-    </Page>
     <Page Update="Pages\WorkPages\DatasetPage.xaml">
       <SubType>Designer</SubType>
     </Page>

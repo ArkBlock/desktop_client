@@ -158,6 +158,15 @@ namespace ArkBlock.Model
             return sharedAll.ContainsKey(userId) ? sharedAll[userId] : new List<ProjectModel>();
         }
         #endregion
+
+        #region AI폴더 생성
+        public static async Task CreateAIFolderAsync()
+        {
+            var localFolder = ApplicationData.Current.LocalFolder;
+            await localFolder.CreateFolderAsync("AI", CreationCollisionOption.OpenIfExists);
+        }
+        #endregion
     }
+
     #endregion
 }
